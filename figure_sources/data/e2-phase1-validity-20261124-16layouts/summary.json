@@ -1,0 +1,29 @@
+[
+  {
+    "policy": "independent",
+    "layouts": 16,
+    "offered": 512,
+    "allocated": 512,
+    "pending": 0,
+    "invalidPairs": 256,
+    "invalidPairRate": 0.5
+  },
+  {
+    "policy": "unprioritized",
+    "layouts": 16,
+    "offered": 512,
+    "allocated": 512,
+    "pending": 0,
+    "invalidPairs": 0,
+    "invalidPairRate": 0.0
+  },
+  {
+    "policy": "ordered",
+    "layouts": 16,
+    "offered": 512,
+    "allocated": 512,
+    "pending": 0,
+    "invalidPairs": 0,
+    "invalidPairRate": 0.0
+  }
+]

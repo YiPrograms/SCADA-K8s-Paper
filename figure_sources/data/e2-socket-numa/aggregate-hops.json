@@ -1,0 +1,48 @@
+{
+  "description": "Fixed layout 0: topology-graph hop accounting from recorded real Kubernetes DRA allocations",
+  "sourceResultsSHA256": "a45adc7f7ee97f26fd747aade51e0588a357f86be49616b8eb57720c7bf7d047",
+  "sourceFixtureSHA256": "05cfa00cfa74c0d2d4e81c0c6ea2c88849367b78db62141d98bb24ceecbf5e9e",
+  "topology": "socket-numa",
+  "layoutID": 0,
+  "offeredClients": 32,
+  "definition": "Count each traversed link in pair.links except kind=bridge-fabric; includes SSD port, GPU port, and for cross-NUMA: uplink, socket-fabric, downlink. All clients are within their socket. Cross-validate with 2+3*(cross-NUMA indicator).",
+  "policies": {
+    "unprioritized": {
+      "clients": 32,
+      "totalHops": 160,
+      "meanHopsPerClient": 5.0,
+      "hopDistribution": {
+        "5": 32
+      },
+      "clientsCrossingNUMA": 32,
+      "routeResourceCountIncludingBridgeInternal": 224,
+      "routeResourceTypeCounts": {
+        "bridge-fabric": 64,
+        "gpu-port": 32,
+        "numa-uplink": 64,
+        "socket-fabric": 32,
+        "ssd-port": 32
+      }
+    },
+    "ordered": {
+      "clients": 32,
+      "totalHops": 64,
+      "meanHopsPerClient": 2.0,
+      "hopDistribution": {
+        "2": 32
+      },
+      "clientsCrossingNUMA": 0,
+      "routeResourceCountIncludingBridgeInternal": 96,
+      "routeResourceTypeCounts": {
+        "bridge-fabric": 32,
+        "gpu-port": 32,
+        "ssd-port": 32
+      }
+    }
+  },
+  "totalHopReductionPercent": 60.0,
+  "referenceBandwidthGBps": {
+    "unprioritized": 100.0,
+    "ordered": 192.0
+  }
+}

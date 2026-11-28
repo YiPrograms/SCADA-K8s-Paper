@@ -1,0 +1,33 @@
+{
+  "units": "seconds",
+  "nPerState": 10,
+  "timeline": "Median observed milestones since submit; segment widths are differences between those milestones.",
+  "dra": "Independent median claim-watch duration; exact placement on submit-relative timeline was not recorded.",
+  "limits": "Startup segment widths are differences of median milestones, not medians of per-trial durations. Domain/Pod polling uncertainty remains approximately 50\u2013200 ms.",
+  "states": {
+    "cold": {
+      "domainSetupSeconds": 23.579197053997632,
+      "controllerSchedulingSeconds": 0.27357542800018564,
+      "applicationStartupSeconds": 0.6771182419979596,
+      "totalSeconds": 24.529890723995777,
+      "draAllocationMedianSeconds": 0.06236033599998336,
+      "domainCreationSeconds": 0.3152513955028553,
+      "serverLaunchSeconds": 5.541492334497889,
+      "backendPreparationSeconds": 17.722453323996888
+    },
+    "shared": {
+      "domainSetupSeconds": 0.0,
+      "controllerSchedulingSeconds": 0.3370284254961007,
+      "applicationStartupSeconds": 0.7467503120024048,
+      "totalSeconds": 1.0837787374985055,
+      "draAllocationMedianSeconds": 0.058880381500785006
+    },
+    "dedicated": {
+      "domainSetupSeconds": 0.0,
+      "controllerSchedulingSeconds": 0.3247932000012952,
+      "applicationStartupSeconds": 0.7326013735000743,
+      "totalSeconds": 1.0573945735013695,
+      "draAllocationMedianSeconds": 0.05806623000171385
+    }
+  }
+}

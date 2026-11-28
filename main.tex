@@ -1,0 +1,455 @@
+\documentclass[conference]{IEEEtran}
+% Official IEEE conference template, version 6/27/2024.
+% Uses the downloaded, unmodified IEEEtran.cls in this directory.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+% Manuscript-specific packages; IEEEtran controls the page and caption styles.
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+    pdftitle={Enabling Multi-Tenant GPU-Initiated Storage in Cloud Infrastructures},
+    pdfauthor={Anonymous Author(s)},
+    pdfkeywords={GPU-initiated storage, cloud orchestration, multi-tenancy, Kubernetes}
+}
+
+\begin{document}
+
+\title{Enabling Multi-Tenant GPU-Initiated Storage in Cloud Infrastructures}
+
+\author{%
+\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Submitted for Double-Blind Review}
+}
+
+\maketitle
+
+\begin{abstract}
+Data-intensive GPU workloads such as vector similarity search and graph analytics often exceed GPU memory and issue fine-grained, irregular storage reads. GPU-initiated storage lets GPU threads submit NVMe requests directly without per-I/O host CPU mediation, but existing runtimes assume single-tenant, host-level deployment rather than shared multi-tenant clouds. We present an orchestration framework for running GPU-initiated storage as a cloud service while keeping control-plane software off the GPU data path. The framework provisions shared and dedicated storage domains on demand with capacity accounting and co-allocates compatible GPUs and storage domains by hardware topology. It also supports multi-tenant GPU sharing and hardware isolation across independent workloads, as well as cross-Pod reuse of stored data structures. We implement and evaluate our framework on Kubernetes using NVIDIA Scaled Accelerated Data Access (SCADA) as a reference system. On an NVIDIA H100 testbed, our system matches native steady-state read throughput ($-0.27\%$) and sampled P99 latency, with median request-to-Ready latencies of 1.1\,s for existing domains and 24.5\,s for new dedicated domains. Topology-aware co-allocation eliminates incompatible pairings and raises link-capacity-derived aggregate bandwidth by 92\% on a 32-client layout; MIG-backed domains retain 100.5\% throughput under six-reader contention versus 81.2\% under shared MPS; and cross-Pod index reuse cuts median vector search runtime from 327.2\,s to 2.44\,s.
+\end{abstract}
+
+\begin{IEEEkeywords}
+GPU-initiated storage, cloud orchestration, multi-tenancy, Kubernetes, Dynamic Resource Allocation, Container Storage Interface, vector search.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Data-intensive GPU applications, including graph analytics and approximate nearest neighbor search (ANNS), increasingly operate on datasets larger than GPU high-bandwidth memory (HBM) and exhibit fine-grained, irregular access patterns~\cite{qureshi_bam_2023,subramanya_diskann_2019,jiang_gustann_2025}. GPU-initiated storage systems, including BaM~\cite{qureshi_bam_2023}, NVIDIA Scaled Accelerated Data Access (SCADA)~\cite{nvidia_scada_sdk_2026,nvidia_scada_client}, and AMD ROCm XIO~\cite{amd_rocm_xio_docs}, avoid per-I/O CPU mediation by allowing GPU threads to submit NVMe requests directly and transfer pages into GPU memory via PCIe DMA.
+
+Existing GPU-initiated storage runtimes assume single-tenant, host-level deployment outside cloud resource managers. In a multi-tenant cloud, workloads start and stop dynamically with varying isolation requirements, so offering GPU-initiated storage as a managed service requires more than containerizing host-level server and client processes. We design a cloud orchestration framework for multi-tenant GPU-initiated storage and implement it on Kubernetes using NVIDIA SCADA as a reference system.
+
+Several technical challenges arise when offering GPU-initiated storage as a cloud-managed service. Some tenants require dedicated storage environments, whereas others can share storage servers and their associated resources to reduce costs. Statically provisioning a separate server for every tenant leaves GPU and storage resources underutilized as workload demands change. Resource allocation must also account for hardware compatibility and topology, as independently allocating GPUs and NVMe SSDs can produce incompatible device pairings or unnecessary cross-NUMA traffic. Sharing GPUs among storage server and application Pods improves utilization, but requires coordination across independent resource claims and introduces performance interference between tenants. Finally, host-level runtimes expose temporary swap extents tied to individual client connections, without a cloud-managed mechanism for sharing and reusing expensive-to-construct data structures, such as vector search indexes, across application Pods.
+
+Our framework uses Kubernetes controllers and standard resource-management interfaces to coordinate server, application, and data lifetimes while keeping the underlying GPU-initiated I/O data path intact. In our Kubernetes and NVIDIA SCADA reference implementation, tenants declare their requirements through \texttt{ScadaRequest} objects, and controllers manage \texttt{SwapDomain} objects representing SCADA servers and their associated GPU and storage resources. Kubernetes Dynamic Resource Allocation (DRA)~\cite{k8s_dra_docs} jointly allocates compatible client GPUs and SwapDomains. An extension to NVIDIA's DRA driver~\cite{nvidia_dra_driver} enables independent server and client claims to share the same physical GPU or Multi-Instance GPU (MIG) instance through Multi-Process Service (MPS). Finally, Named Slabs use the Container Storage Interface (CSI)~\cite{csi_spec} to support authorized data sharing and reuse across Pods.
+
+Our framework provides four capabilities:
+\begin{enumerate}
+\item \textbf{On-demand provisioning, domain sharing, and capacity accounting:} Controllers manage shared and namespace-dedicated \texttt{SwapDomain} servers, reusing ready domains or provisioning new ones on demand without altering SCADA's native read path, while pairing DRA capacity reservations with server-side runtime quota enforcement.
+\item \textbf{Compatible, topology-aware co-allocation:} Compound DRA claims enforce exact GPU--SwapDomain compatibility and order legal pairs by topology locality.
+\item \textbf{Multi-tenant GPU sharing and isolation:} A device-scoped MPS extension to NVIDIA's DRA driver enables independent server and client claims on the same full GPU or MIG instance, supporting MIG-backed isolation for competing tenants.
+\item \textbf{Cross-Pod data sharing and reuse:} Named Slabs extend SCADA with reusable storage objects and CSI-managed single-Writer or concurrent-Reader access across Pod lifetimes, charging retained capacity once per slab rather than per consumer Pod.
+\end{enumerate}
+
+We implement this architecture on Kubernetes with NVIDIA SCADA and evaluate it on an NVIDIA H100 testbed and a multi-GPU scheduling inventory.
+
+\section{Background and Motivation}
+
+\subsection{GPU-Initiated Storage Systems}
+Traditional GPU storage stacks, including CPU-orchestrated GPUDirect Storage (GDS)~\cite{nvidia_gds_docs}, bypass CPU bounce buffers via direct DMA but still require the host CPU to initiate and synchronize each I/O request, limiting performance on fine-grained, irregular reads. GPU-initiated storage moves the I/O control path onto the GPU: massively parallel GPU threads manage software caches, submit NVMe commands directly to device submission queues, and overlap random NVMe latency with computation~\cite{qureshi_bam_2023}. Several runtimes implement this model across GPU vendors, including the BaM prototype~\cite{qureshi_bam_2023}, NVIDIA's client--server SCADA runtime~\cite{nvidia_scada_sdk_2026,nvidia_scada_client}, and AMD's ROCm XIO device-side I/O library~\cite{amd_rocm_xio_docs}. Although their architectures range from in-process libraries to host-level servers, all target the single-host GPU data path and assume bare-metal or single-tenant deployment.
+
+\subsection{Reference System: NVIDIA SCADA}
+We use NVIDIA SCADA~\cite{nvidia_scada_sdk_2026,nvidia_scada_client} as our reference system. SCADA splits execution across a SCADA server and CUDA application clients, with separate control and data paths. The server runs persistent CUDA worker kernels on a \emph{server GPU} and accesses exclusively assigned NVMe devices through the \texttt{unvme} kernel module, which maps NVMe device registers into user space. Each client runs on an \emph{application GPU}, which may be the same physical GPU (or MIG instance) as the server GPU or another compatible GPU.
+
+On the control path, a client connects over a host Unix domain socket to open a \texttt{store} and \texttt{portal}, allocate or free storage extents, and set up shared GPU IPC queues and DMA-mapped I/O buffers. On the data path, client threads on the application GPU access pages through a software-managed portal cache. On a cache miss, the portal forwards batched page requests over GPU IPC to the server's GPU workers, which submit NVMe commands to the submission queue; the NVMe SSD then transfers pages directly between storage and GPU memory via PCIe DMA.
+
+Original SCADA treats NVMe storage as an out-of-core swap space for GPU workloads whose working sets exceed HBM capacity, swapping pages in and out between NVMe storage and the portal cache on demand. Clients allocate \emph{temporary swap slabs} through \texttt{store.alloc<T>()}, and the server reclaims those extents when the client frees them or disconnects. Because slab lifetimes are tied to a single client connection, original SCADA does not retain slabs after a client disconnects.
+
+\subsection{Kubernetes DRA and CSI Mechanisms}
+Two standard Kubernetes extensibility interfaces provide the building blocks for our integration. First, Dynamic Resource Allocation (DRA)~\cite{k8s_dra_docs} generalizes device scheduling beyond integer counts. Drivers publish node-scoped \texttt{ResourceSlice} inventory with structured device attributes and capacities, and workloads submit \texttt{ResourceClaim} requests using CEL selectors to filter device attributes, \texttt{matchAttribute} to bind matching identities across subrequests, and \texttt{firstAvailable} to rank fallback tiers. Kubernetes 1.37 adds \texttt{ConsumableCapacity} so multiple claims can reserve fractions of a shared device, along with \texttt{DRADerivedAttributes}, which normalizes differing attribute keys published by independent drivers so cross-driver constraints can join on a common identity. Second, the Container Storage Interface (CSI)~\cite{csi_spec} standardizes volume identity, Pod-scoped mount authorization, and reclamation through \texttt{PersistentVolume} (PV) and \texttt{PersistentVolumeClaim} (PVC) objects. In our design, DRA handles device co-allocation and CSI governs Named Slab metadata, access grants, and reclamation; neither sits on the GPU-initiated I/O data path.
+
+\subsection{Cloud Integration Requirements}
+\label{sec:motivation}
+Simply containerizing a GPU-initiated storage runtime does not manage cross-Pod lifecycles or multi-tenant capacity accounting. Offering GPU-initiated storage as a cloud service requires four additional capabilities:
+\begin{itemize}
+\item \textbf{On-demand provisioning, reuse, and accounting:} Tenants differ in their need for storage isolation, and starting a new SCADA server with its \texttt{unvme} backend takes tens of seconds (Section~\ref{sec:eval_prov}). Assigning a dedicated server to every tenant underutilizes hardware, whereas creating and tearing down a server one-to-one with each application Pod prevents reusing an already initialized server. Providers must manage shared and dedicated domains independently of Pod lifetimes while enforcing per-claim capacity accounting.
+\item \textbf{Joint GPU--storage compatibility and locality:} Compatibility requires that the application GPU and server GPU can communicate over CUDA IPC and that the server GPU holds a valid PCIe DMA mapping (\texttt{dma\_map}) to the domain's NVMe SSDs within legal socket boundaries. Beyond compatibility, good placement requires locality: independent device allocation can pick incompatible pairings or route traffic across congested NUMA uplinks instead of local PCIe switches.
+\item \textbf{GPU sharing and tenant isolation:} Independent server and application claims must coexist on the same GPU when sharing hardware. Because tenants sharing a GPU can interfere with one another even across separate storage domains, providers need both GPU sharing and hardware partitioning options (Section~\ref{sec:design_alloc}).
+\item \textbf{Cross-Pod data reuse:} Workloads such as vector search spend minutes constructing an on-SSD graph index before serving millisecond queries~\cite{subramanya_diskann_2019,jiang_gustann_2025}. In cloud deployments, services frequently scale out across replica Pods, perform rolling restarts, or launch short-lived query Pods that must begin serving with low latency rather than rebuilding the index on each startup. Retaining an index for subsequent Pods requires stable data identity and controlled access, with accounting that charges retained data once rather than per consumer Pod.
+\end{itemize}
+
+\section{System Design}
+
+\subsection{System Overview and Abstractions}
+\label{sec:design_overview}
+Our framework splits control across three layers: \emph{plan} in custom controllers, \emph{allocate} authoritatively in Kubernetes DRA, and \emph{enforce} at the storage server runtime. Fig.~\ref{fig:arch} shows the end-to-end architecture instantiated on Kubernetes and NVIDIA SCADA across the tenant entry layer, control plane, and worker node execution planes. Table~\ref{tab:scada_diff} summarizes the exact boundary between original SCADA and our framework.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{Architecture of our framework (realized on Kubernetes and NVIDIA SCADA). Custom controllers and CRDs manage provider-owned SwapDomains and tenant ScadaRequests; Kubernetes DRA performs authoritative joint GPU--domain allocation; CSI governs Named Slab identity and reclamation without sitting on the data path; and CUDA clients issue GPU-initiated reads directly over SCADA IPC and NVMe DMA.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Original SCADA vs.\ Our Framework}
+\label{tab:scada_diff}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Feature} & \textbf{Original SCADA} & \textbf{Our Framework} \\
+\midrule
+Server lifecycle & External/manual host setup & Shared or on-demand dedicated \mbox{SwapDomains} \\
+Device allocation & Manual GPU/NVMe binding & Pair-first, topology-aware DRA co-allocation \\
+GPU sharing & Single-tenant / manual MPS or MIG & Cross-claim MPS \& MIG isolation \\
+Capacity accounting & Per-connection swap tracking & DRA swap quotas + Named Slab accounting \\
+Slab model & Temporary swap slabs & Temporary swap slabs + cross-Pod Named Slabs \\
+Access \& ownership & Tied to client connection & Namespace-scoped CSI Writer / concurrent Readers \\
+Reclamation & Freed on client disconnect & Swap freed on exit + PVC-triggered CSI \texttt{DeleteVolume} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The system exposes five core abstractions:
+\begin{itemize}
+\item \textbf{ScadaRequest:} A namespaced CRD capturing a tenant's Pod template, GPU/MIG memory and MPS active-thread ceiling, temporary \texttt{swapCapacity}, domain policy (shared or dedicated), and optional Named Slab creation or reopen intent. Tenants never select raw SSDs, socket paths, or DRA slices directly.
+\item \textbf{SwapDomain:} A provider-managed CRD representing one SCADA Server Pod, its independent infrastructure GPU/MIG \texttt{ResourceClaim}, and an exclusively owned set of whole NVMe SSDs.
+\item \textbf{DomainGPUPair:} A reusable DRA device published per verified legal $(\text{GPU}, \text{SwapDomain})$ edge, carrying exact device identities and a locality tier.
+\item \textbf{Temporary Swap Slab:} Temporary swap storage allocated by a running client within its DRA-reserved \texttt{swapCapacity} and freed upon completion.
+\item \textbf{Named Slab:} A namespace-scoped storage extent backed by a specific SwapDomain and represented by a static CSI PV/PVC pair so independent Pods can reopen it after the creating Writer exits.
+\end{itemize}
+
+Listing~1 shows a minimal \texttt{ScadaRequest} specification illustrating how a tenant declares GPU sharing, temporary swap quota, domain isolation mode, and Named Slab intent without referencing host hardware.
+
+\begin{figure}[!t]
+\centering
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}X@{}}
+\toprule
+\textbf{Listing 1:} Minimal \texttt{ScadaRequest} Specification \\
+\midrule
+\ttfamily apiVersion: scada.nvidia.com/v1alpha1 \\
+\ttfamily kind: ScadaRequest \\
+\ttfamily metadata: \\
+\ttfamily \quad name: sift-query \\
+\ttfamily \quad namespace: tenant-a \\
+\ttfamily spec: \\
+\ttfamily \quad domain: \\
+\ttfamily \qquad dedicated: true \quad \textcolor{black!55}{\# or false for shared} \\
+\ttfamily \quad gpu: \\
+\ttfamily \qquad memory: 4Gi \\
+\ttfamily \qquad mpsThreads: 70 \\
+\ttfamily \quad swapCapacity: 2Gi \\
+\ttfamily \quad namedSlab: \\
+\ttfamily \qquad claimName: sift10m-index \quad \textcolor{black!55}{\# or create: \{name, capacity\}} \\
+\ttfamily \qquad access: readOnly \\
+\ttfamily \quad template: \{ ... \} \quad \textcolor{black!55}{\# application Pod spec} \\
+\bottomrule
+\end{tabularx}
+\end{figure}
+
+\subsection{On-Demand Provisioning and Domain Sharing}
+\label{sec:design_prov}
+We map each tenant to a Kubernetes namespace, and the controller supports two service modes through the same declarative \texttt{ScadaRequest} interface. A shared SwapDomain can serve authorized workloads from multiple namespaces, allowing tenants to share an existing SCADA server and its underlying resources. A dedicated SwapDomain is assigned to one namespace, with its own SCADA server and exclusive SSD set. If a suitable dedicated domain is unavailable, the controller can provision one on demand under provider policy. Subsequent workloads in that namespace can reuse it. Domain isolation does not by itself imply exclusive use of a physical GPU; GPU execution isolation is a separate choice through MIG, as discussed in Section~\ref{sec:design_alloc}.
+
+Fig.~\ref{fig:flow} summarizes how the controller reconciles each incoming \texttt{ScadaRequest}. It resolves any existing Named Slab reference first (which pins the request to the slab's domain and node). Otherwise, it filters domains matching the tenant's sharing policy (\texttt{dedicated: false} for provider-shared domains; \texttt{dedicated: true} for namespace-owned domains) and GPU/MIG profile. Reuse of a Ready domain is always preferred over cold creation; if a matching domain is already provisioning, the request waits instead of triggering duplicate server creation.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_reconcile_flow.pdf}
+\caption{\texttt{ScadaRequest} reconciliation workflow. Reopening a Named Slab pins the request to its backing domain; otherwise, the controller reuses a matching Ready domain, waits for an in-progress domain, or provisions a new SwapDomain under provider policy.}
+\label{fig:flow}
+\end{figure}
+
+If no suitable domain exists and provider policy permits provisioning, the SwapDomain controller executes a staged lifecycle:
+{\small
+\begin{equation*}
+\begin{gathered}
+\texttt{Pending} \rightarrow \texttt{ReservingSSDs} \rightarrow \texttt{AllocatingServerGPU} \\
+\rightarrow \texttt{Starting} \rightarrow \texttt{Ready}.
+\end{gathered}
+\end{equation*}
+}%
+The controller selects a node with enough unassigned whole NVMe SSDs to meet \texttt{domain.capacity}, fences those SSDs exclusively to the new SwapDomain, and creates an independent NVIDIA DRA \texttt{ResourceClaim} for the server GPU (honoring any provider-allowed \texttt{serverGPU} override). After Kubernetes schedules the Server Pod and its \texttt{unvme} backend passes health checks, the SCADA DRA driver publishes the domain's consumable capacity and every verified \texttt{DomainGPUPair} device referencing the server's actual allocated GPU/MIG identity.
+
+Application Pod completion releases only the application's compound claim and temporary allocations; the SwapDomain stays Ready for subsequent reuse. Reclaiming an idle domain requires an explicit \texttt{Draining} transition. During draining, the controller stops advertising new pairs, fences active clients, and waits until no active claims or retained Named Slabs remain. Only then does it delete the Server Pod, release the server GPU claim, and return the SSDs to the unassigned pool.
+
+\subsection{Joint GPU--SwapDomain Co-Allocation}
+\label{sec:design_alloc}
+Scheduling an application GPU and a SwapDomain as separate requests allows the scheduler to pick incompatible devices or suboptimal routes. We instead translate each \texttt{ScadaRequest} into a \emph{single compound} \texttt{ResourceClaim} containing three subrequests joined by exact device identities: (1) a \texttt{DomainGPUPair} device from \texttt{scada.nvidia.com}, (2) a GPU or MIG device from \texttt{gpu.nvidia.com} with consumable memory, and (3) a \texttt{SwapDomain} device with consumable temporary capacity.
+
+For each Ready domain $d$, the controller constructs the verified compatibility set $\text{Eligible}(d) = \{g \mid \text{GPU } g \text{ can legally access } d\}$ and partitions those legal pairs into ordered locality tiers: Tier 0 for same PCIe bridge, Tier 1 for same NUMA node, Tier 2 for cross-NUMA within the same socket, and Tier 3 for cross-socket pairs (when supported by hardware). Each \texttt{firstAvailable} entry represents one locality tier and uses CEL selectors to match all compatible pairs in that tier.
+
+The compound claim places the preference-bearing \texttt{pair} subrequest \emph{first}, followed by \texttt{gpu} and \texttt{domain}, and joins them via \texttt{matchAttribute} and \texttt{DRADerivedAttributes}. Placing \texttt{gpu} first causes the Kubernetes scheduler to bind an arbitrary GPU and settle for a lower-tier pair on that GPU before trying another GPU that has a Tier 0 pair available. Pair-first ordering eliminates this defect while preserving fallback to lower tiers when preferred resources are full.
+
+Because a SCADA server runs persistent CUDA worker kernels on its server GPU, sharing that physical GPU or MIG slice with application Pods without MPS forces hardware context time-slicing between server workers and client kernels, hurting latency and throughput. To allow a SCADA server and tenant applications to execute concurrently on the same GPU or MIG slice under independent claims, we extend NVIDIA's DRA driver with \emph{device-scoped, cross-ResourceClaim MPS}. On full GPUs, an application may share the server's GPU via device-scoped MPS or use another GPU with a verified compatible IPC/NVMe path. On MIG-partitioned GPUs, sharing is permitted only on the \emph{exact same MIG instance UUID}, never across two different slices of the same profile. In both modes, GPU memory is reserved via NVIDIA \texttt{ConsumableShares}, whereas \texttt{mpsActiveThreadPercentage} acts as a runtime execution ceiling.
+
+
+
+\subsection{Named Slabs and Cross-Pod Data Reuse}
+\label{sec:design_named}
+Fig.~\ref{fig:named}(a) contrasts original temporary swap slabs with our Named Slab lifecycle. Throughout this paper, we use the term \emph{Named Slabs} rather than persistent slabs because the primary capability is safe cross-Pod sharing and reuse within an active backend generation, not crash recovery across server restarts. A tenant creates a Named Slab by specifying \texttt{namedSlab.create.\{name, capacity\}} in a \texttt{ScadaRequest}. Because the target SwapDomain is not known until Kubernetes DRA schedules the Pod, the controller uses a \emph{DRA-first} flow: the initial Writer Pod has \emph{no PVC mount}, avoiding a circular dependency between CSI provisioning and DRA scheduling. Instead, its compound DRA claim reserves \texttt{swapCapacity + create.capacity}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_named_slabs.pdf}
+\caption{(a) Lifecycle comparison between original temporary swap slabs and our Named Slab extension (* = our extension), showing Writer creation, cross-Pod Reader reuse via PVC, and PVC-driven reclamation. (b) SwapDomain 100\,GiB capacity accounting example illustrating Named Slabs plus active temporary claims within usable capacity without double-subtracting DRA claims.}
+\label{fig:named}
+\end{figure*}
+
+Once DRA binds the application GPU and SwapDomain, the controller allocates the Named Slab on the selected domain, creates a pre-bound static CSI PV and PVC in the tenant's namespace, and deducts the slab's reserved bytes from that domain's ResourceSlice. The SCADA DRA node plugin delivers the initial Writer capability via Container Device Interface (CDI) injection. Inside the Pod, the application opens the slab with \texttt{store.open<T>("name")}, constructs its data structure (e.g., a DiskANN graph), flushes dirty blocks via checked \texttt{portal.sync(gdakis::memory\_order\_release)}, and exits. Upon exit, its temporary DRA claim is released, but the Named Slab, PV, and PVC remain intact.
+
+Subsequent Pods reopen the slab by referencing \texttt{namedSlab.claimName} with \texttt{access: readOnly} (default) or \texttt{readWrite}. The controller resolves the PVC to its bound PV, pins the Pod to the slab's SwapDomain and node, and mounts the shared PVC. During \texttt{NodePublishVolume}, the SCADA CSI node plugin validates namespace ownership and issues a Pod-scoped runtime grant to the SCADA server. Any number of concurrent Reader Pods may open the same slab simultaneously; a subsequent \texttt{readWrite} handoff waits until the prior Writer or all active Readers finish and release their grants. Deleting a consumer Pod or \texttt{ScadaRequest} never removes the slab; only deleting the shared PVC invokes CSI \texttt{DeleteVolume} (via \texttt{persistentVolumeReclaimPolicy: Delete}), which fences remaining access, frees backend extents, and restores the domain's advertised capacity. A Named Slab provides block-addressed GPU-accessible identity, not a general-purpose POSIX filesystem.
+
+\subsection{Capacity Accounting and Runtime Enforcement}
+\label{sec:design_accounting}
+Each SwapDomain tracks three quantities: its total usable NVMe capacity, the capacity committed to Named Slabs, and the temporary capacity reserved by active DRA claims. In steady state, capacity accounting maintains the invariant:
+\begin{equation}
+\text{NamedSlabs} + \text{Temporary} \le \text{Usable}.
+\label{eq:cap}
+\end{equation}
+As illustrated in Fig.~\ref{fig:named}(b) for a 100\,GiB domain, Named Slab capacity (30\,GiB) is accounted for by reducing the SCADA \texttt{ResourceSlice} advertised capacity to $\text{Usable} - \text{NamedSlabs}$ (70\,GiB). Kubernetes DRA then subtracts live temporary claims (35\,GiB across Pods A and B) directly from that advertised pool. Independent Reader Pods reopening a Named Slab reserve only their own temporary \texttt{swapCapacity} and incur zero additional Named Slab charge.
+
+At runtime, the SCADA server enforces the control plane's decisions on every client request. Each prepared Pod receives an authenticated client identity carrying its namespace UID, claim UID, share ID, Pod UID, and temporary byte quota. Every \texttt{ALLOC} checks both live and in-flight allocations against the temporary quota before exposing extents. Read-only Named Slab grants reject write work queue entries (WQEs) on the data path, and out-of-bounds offsets or invalid granularities are rejected before NVMe dispatch.
+
+\section{Implementation}
+\label{sec:impl}
+We implemented our framework on Kubernetes 1.37.2 and NVIDIA SCADA across three components: Go control-plane and node services, C++/CUDA extensions to the SCADA server and client, and a device-scoped MPS extension to NVIDIA's GPU DRA driver.
+
+\textbf{Control Plane, DRA, and CSI Drivers.}
+Three Go binaries handle Kubernetes integration. First, \texttt{scada-controller} reconciles \texttt{ScadaRequest} and \texttt{SwapDomain} CRDs, manages static CSI PV/PVC lifecycles, and publishes \texttt{ResourceSlice} objects. Second, \texttt{scada-inventory} discovers node NVMe devices and PCIe topology paths without relying on unstable \texttt{/dev/nvmeXnY} device names. Third, \texttt{scada-node} runs both the kubelet DRA plugin and the CSI node server. When Pod preparation fails mid-flight, kubelet does not guarantee an \texttt{Unprepare} callback; \texttt{scada-node} therefore writes local claim checkpoints and runs a periodic \texttt{Reap} reconciler against live Kubernetes \texttt{ResourceClaim} UIDs to prevent orphaned backend capabilities. Pair-first compound claim construction uses CEL selectors and \texttt{DRADerivedAttributes} to normalize NVIDIA GPU UUIDs and SCADA pair attributes under \texttt{matchAttribute}.
+
+\textbf{Device-Scoped Cross-Claim MPS in NVIDIA DRA.}
+Upstream NVIDIA DRA supports \texttt{ConsumableShares} for memory accounting and claim-scoped MPS, which creates a separate MPS daemon per claim and prevents a SCADA server and tenant Pods from sharing one GPU or MIG slice across independent claims. In our fork of \texttt{dra-driver-nvidia-gpu}, we extend \texttt{gpu-kubelet-plugin} to run one shared MPS control daemon per physical GPU or MIG instance whenever \texttt{MPSSupport} and \texttt{ConsumableShares} are enabled. During \texttt{NodeUnprepareResources}, reference counting checks whether any other active claim still uses that GPU or MIG UUID before stopping the daemon, ensuring that normal Pod teardown does not terminate a live SCADA server's shared MPS daemon. For MIG identity verification, client probes query \texttt{cuDeviceGetUuid\_v2}~\cite{nvidia_cuda_uuid} because runtime device properties report the parent GPU UUID.
+
+\textbf{SCADA Server Registry and Access Validation.}
+In the SCADA server, we added a runtime authorization registry that tracks client identities, slab identities, alias extents, and a sequenced accounting audit log. On the data path, an inline host/device guard (\texttt{valid\_data\_access}) checks pool and slab indices, write permissions on read-only grants, granularity bounds, and overflow-safe extent boundaries before dispatching reads or writes.
+
+\section{Evaluation}
+
+\subsection{Experimental Setup and Methodology}
+\label{sec:eval_setup}
+\textbf{SCADA Deployment Requirements.}
+Running our reference runtime (SCADA 0.5) requires an NVIDIA Hopper (SM 9.0) or newer datacenter GPU; earlier architectures such as SM 8.9 are unsupported. At the platform level, BIOS \emph{Above 4G Decoding} must be enabled for PCIe BAR mapping, \emph{PCIe Access Control Services (ACS)} must be disabled for GPU--NVMe peer-to-peer DMA, and \emph{Secure Boot} must be disabled to load the unsigned \texttt{unvme} DKMS kernel modules. Storage nodes must provide dedicated, unmounted whole NVMe SSDs bound to \texttt{unvme} in power-of-two counts per server (1, 2, 4, \ldots). Finally, the host requires a Linux 6.x kernel with \texttt{/dev/udmabuf}, NVIDIA open kernel driver 580+, CUDA Toolkit 13.0+, and NVIDIA MPS enabled whenever server and clients share a GPU.
+
+\textbf{Testbed Configuration.}
+Table~\ref{tab:setup} summarizes our testbed hardware and software stack satisfying these requirements; our prototype extends SCADA 0.5. All physical hardware experiments run on a single Kubernetes 1.37.2 node equipped with an Intel Xeon Platinum 8568Y+ CPU, one NVIDIA H100 PCIe GPU (114 SMs in full-GPU mode; two static \texttt{3g.40gb} instances of 46 SMs each in MIG mode), and Micron 9550 PRO NVMe SSDs exposed via \texttt{/dev/unvme1} (4096-byte LBAs, 3.84\,TB). Kubernetes \texttt{ConsumableCapacity} and \texttt{DRADerivedAttributes} feature gates are enabled across the API server, scheduler, and kubelet.
+
+\begin{table}[!t]
+\centering
+\caption{Experimental Testbed Hardware and Software Configuration}
+\label{tab:setup}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+CPU / OS & Intel Xeon Platinum 8568Y+ (48C/96T), Ubuntu 24.04.3, Linux 6.19.0-rc1+ \\
+GPU & NVIDIA H100 PCIe (114 SMs, 80\,GB); MIG \texttt{all-3g.40gb} (2$\times$46 SMs) \\
+CUDA / Driver & CUDA 13.0.88, NVIDIA Driver 595.45.04 \\
+NVMe Storage & Micron 9550 PRO (3.84\,TB, 4\,KiB LBA, \texttt{/dev/unvme1}); second SSD for contention study \\
+Kubernetes & v1.37.2 (\texttt{ConsumableCapacity}, \texttt{DRADerivedAttributes} enabled) \\
+Software & Modified SCADA 0.5, modified NVIDIA DRA GPU driver, GustANN (\texttt{a9600dc} + SCADA harness) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Our evaluation examines four aspects of our framework:
+\begin{itemize}
+\item \textbf{Read overhead and service provisioning (Section~\ref{sec:eval_prov}):} Steady-state 4\,KiB SCADA read throughput and P99 latency versus native execution using byte-identical binaries, followed by request-to-Ready latency for shared and dedicated service modes.
+\item \textbf{Topology-aware co-allocation (Section~\ref{sec:eval_topo}):} Real Kubernetes 1.37.2 DRA scheduling decisions on a declared 8-GPU/16-SSD/4-NUMA virtual inventory, evaluating allocation validity across 16 fixed layouts and link-capacity-derived aggregate bandwidth on a fixed 32-client layout.
+\item \textbf{Multi-tenant GPU isolation (Section~\ref{sec:eval_iso}):} Native SCADA two-tenant I/O isolation comparing MIG-backed domains against shared MPS across 24 trials.
+\item \textbf{Cross-Pod index reuse (Section~\ref{sec:eval_reuse}):} End-to-end SIFT10M Named Slab index reuse on GustANN (a GPU-accelerated DiskANN system) across 3 paired trials.
+\end{itemize}
+
+\subsection{Read Overhead and Service Provisioning}
+\label{sec:eval_prov}
+
+\textbf{Native vs.\ Kubernetes Steady-State Reads.}
+To test whether Kubernetes orchestration degrades SCADA's GPU-initiated data path, we ran byte-identical modified SCADA server and CUDA client binaries natively and inside Kubernetes-managed Pods on the same H100 and SSD (8\,GiB server / 4\,GiB client GPU memory, matched 30\%/70\% MPS ceilings, and four server CUDA workers). Each client reads a validated 256\,MiB working set (65,536 pages) using pseudo-random 4\,KiB \texttt{portal.get()} calls with a 1\,MiB portal cache over an 8-second steady-state window (excluding scheduling and startup). We report logical 4\,KiB page-demand bandwidth (not physical NVMe transfer bytes) and sampled GPU-side \texttt{portal.get()} P99 upper bounds (1-in-64 sampling into 128\,\textmu s histogram buckets).
+
+Fig.~\ref{fig:read_io} compares steady-state read throughput and P99 latency across 31 trials (six independent server/domain blocks) per mode. Median read bandwidth differs by only $-0.27\%$ (2.035\,GB/s Native vs.\ 2.029\,GB/s Kubernetes), and both modes share the exact same 10.368\,ms median sampled P99 latency upper bound under matching GPU clocks, temperatures, and power. Because our capacity accounting and Named Slab authorization execute at DRA allocation and slab-open time rather than on the GPU I/O path, Kubernetes orchestration and quota enforcement add no measurable penalty to steady-state reads.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_e1_io.pdf}
+\caption{Native vs.\ Kubernetes steady-state 4\,KiB SCADA reads across 31 trials (6 blocks) per mode. (a) Median read throughput and min--max range ($-0.27\%$ difference). (b) Median sampled \texttt{portal.get()} P99 latency upper bound and min--max range (identical 10.368\,ms bin).}
+\label{fig:read_io}
+\end{figure*}
+
+\textbf{Shared and Dedicated Domain Provisioning.}
+To characterize the service startup latency experienced by tenants, we measure three request paths: using an existing shared domain, reusing an existing namespace-dedicated domain, and provisioning a new dedicated domain on demand. We submitted 30 \texttt{ScadaRequest} objects (10 trials each for Shared Reuse, Dedicated Reuse, and New Dedicated cold provisioning) with 8\,GiB/30\% MPS server claims and 2\,GiB/70\% MPS, 512\,MiB swap application claims. Ordered API watch timestamps isolate DRA claim allocation latency, while polling records Ready milestones (retaining 50--200\,ms polling uncertainty). Fig.~\ref{fig:prov} and Table~\ref{tab:prov} present the duration-scaled timeline and per-stage medians.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_e1_provisioning.pdf}
+\caption{Domain provisioning latency breakdown across 10 trials per state, comparing cold dedicated domain creation (24.53\,s) against shared and dedicated domain reuse (1.06--1.08\,s).}
+\label{fig:prov}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Request-to-Ready and Stage Latencies (10 Trials/State; Independent Stage Medians Need Not Sum to Totals)}
+\label{tab:prov}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lrrr@{}}
+\toprule
+\textbf{Observed Interval (Median)} & \textbf{Shared} & \textbf{Dedicated} & \textbf{Cold New} \\
+\midrule
+Submit $\rightarrow$ Domain Ready (s) & N/A & N/A & 23.579 \\
+\quad Domain observed $\rightarrow$ Server Running (s) & N/A & N/A & 5.517 \\
+\quad Server Running $\rightarrow$ Domain Ready (s) & N/A & N/A & 17.701 \\
+Submit $\rightarrow$ App claim observed (s) & 0.329 & 0.320 & N/A \\
+App DRA allocation watch (ms) & 58.88 & 58.07 & 62.36 \\
+App scheduled $\rightarrow$ Ready (s) & 0.733 & 0.732 & 0.677 \\
+\midrule
+\textbf{Total Submit $\rightarrow$ App Ready (s)} & \textbf{1.084} & \textbf{1.057} & \textbf{24.530} \\
+Total p95 (s) & 1.174 & 1.442 & 26.700 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cold provisioning takes a median of 24.53\,s, dominated by server Pod launch and \texttt{unvme} backend initialization (Table~\ref{tab:prov}). Once a SwapDomain is Ready, Shared Reuse and Dedicated Reuse both eliminate backend setup and reach Ready in $\approx$1.1\,s, with DRA matching taking only 58--62\,ms. Tenants requiring a dedicated domain thus pay the cold initialization cost only once per domain lifecycle.
+
+\subsection{Topology-Aware Joint Allocation}
+\label{sec:eval_topo}
+To evaluate placement correctness and locality at multi-GPU scale, we construct a declared 8-GPU, 16-SSD, two-socket, four-NUMA virtual DRA inventory on the real Kubernetes 1.37.2 scheduler (Fig.~\ref{fig:topo}). Each NUMA node has one PCIe bridge (96\,GB/s aggregate internal fabric) connecting two GPUs (50\,GB/s port each) and four single-SSD SwapDomains (12\,GB/s per SSD port). Same-NUMA pairs are Tier 0 (2 topology hops: SSD port and GPU port). Same-socket cross-NUMA pairs are Tier 1 (5 hops: adding a 25\,GB/s NUMA uplink, 50\,GB/s intra-socket fabric, and 25\,GB/s downlink). Cross-socket access is forbidden (0\,GB/s; 64 of 128 possible pairs are legal, 32 per tier). Each GPU offers 4\,GiB client capacity and each domain 2\,GiB; each client requests 1\,GiB of each, allowing up to 32 concurrent clients. These DRA allocations are real Kubernetes scheduler outcomes, whereas bandwidths are link-capacity-derived calculations under progressive max-min fair continuous transfer, not measured physical multi-GPU SCADA throughput.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_e2_topology.pdf}
+\caption{Full 8-GPU, 16-SwapDomain, two-socket, four-NUMA topology and Kubernetes DRA placement comparison. Matching colors and arrows denote paired GPUs (G0--G7) and SwapDomains (D0--D15). (a) Hardware topology and configured link budgets (cross-socket access blocked). (b) Independent allocation without pair constraints produces invalid cross-socket pairings. (c) Compatibility-only DRA eliminates invalid pairs but routes all 32 clients across NUMA boundaries under worst-case candidate ordering (100\,GB/s total, 160 hops). (d) Topology-aware DRA keeps every pair within its local NUMA PCIe bridge (192\,GB/s total, 64 hops).}
+\label{fig:topo}
+\end{figure*}
+
+\textbf{Allocation Validity Across 16 Fixed Layouts.}
+We submitted 32 clients across 16 deterministic candidate-order layouts (512 claims per policy) under three policies. \emph{Independent} requests a GPU and a domain in one claim without a SCADA pair constraint. \emph{Compatibility-only} enforces exact pair joins without locality ordering. \emph{Ours} enforces pair joins and ranks Tier 0 pairs ahead of Tier 1. All three policies admitted 512/512 claims with zero Pending claims. However, as shown in Fig.~\ref{fig:topo_res}(a), Independent allocation produced \textbf{256/512 invalid cross-socket pairs (50.0\%)}, with invalid pairs appearing in 15 of the 16 layouts (0\% to 100\% per layout; one ordering had 0/32). Both Compatibility-only and Ours produced \textbf{0/512 invalid pairs (0\%)}. These 16 layouts are deterministic order cases rather than a random failure-rate estimate, showing why SCADA compatibility must be expressed in DRA.
+
+\textbf{Allocation Quality Under Worst-Case Candidate Ordering.}
+Excluding invalid placements, we compare Compatibility-only DRA against Ours on a fixed worst-case 32-client candidate ordering (Fig.~\ref{fig:topo}(c)--(d), Fig.~\ref{fig:topo_res}(b)--(c), and Table~\ref{tab:topo_metrics}). Compatibility-only DRA pairs every client across NUMA boundaries, saturating all four 25\,GB/s NUMA uplinks and capping aggregate bandwidth at 100\,GB/s. Locality-ordered DRA keeps all 32 clients behind their local NUMA bridge, cutting route hops by 60\% and raising aggregate bandwidth to the full 192\,GB/s local SSD capacity ($+92\%$). Across all 16 candidate orderings at lower concurrency, mean bandwidth also improves by $+9.7\%$ at 8 clients and $+20.6\%$ at 16 clients.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_e2_results.pdf}
+\caption{Multi-GPU DRA scheduling results. (a) Invalid pair rate across 16 fixed layouts ($n=512$ claims per policy). (b)--(c) Link-capacity-derived aggregate bandwidth and route hops on the worst-case 32-client ordering.}
+\label{fig:topo_res}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Allocation Quality on Worst-Case 32-Client Ordering}
+\label{tab:topo_metrics}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}
+\toprule
+\textbf{Metric} & \textbf{Compat-Only} & \textbf{Ours} & \textbf{Change} \\
+\midrule
+Aggregate Bandwidth (GB/s) $\uparrow$ & 100 & 192 & +92.0\% \\
+Aggregate Route Hops $\downarrow$ & 160 & 64 & $-$60.0\% (5 vs.\ 2/client) \\
+Cross-NUMA Clients $\downarrow$ & 32 & 0 & All clients local \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Multi-Tenant SCADA I/O Isolation}
+\label{sec:eval_iso}
+To evaluate whether a concurrent tenant degrades an active tenant's SCADA read performance, we ran native SCADA portal reads on our H100 PCIe with two independent tenants (A and B), each with its own SwapDomain and a separate Micron 9550 PRO SSD. Each tenant accesses a 256\,MiB working set in a Named Slab. Each reader uses a 1\,MiB portal cache and issues validated pseudo-random 4\,KiB reads. We compare two GPU sharing configurations: \emph{MIG-backed domains} (two static \texttt{3g.40gb} slices, each hosting one tenant's server, readers, and MPS daemon) versus \emph{Shared-MPS domains} (both servers and all readers sharing the full H100 under one MPS daemon).
+
+Tenant A always runs four readers; Tenant B scales across 1, 2, 4, and 6 readers. Each trial executes three 8-second steady-state phases: Time 1 (A alone), Time 2 (A + B concurrently), and Time 3 (B alone), repeated three times per condition (24 complete trials). Within each trial, we compute Tenant A's paired throughput retention ($100\% \times \text{BW}_{T2} / \text{BW}_{T1}$) and sampled GPU-side \texttt{portal.get()} P99 slowdown ($\text{P99}_{T2} / \text{P99}_{T1}$, 1-in-64 sampling into 512\,\textmu s buckets).
+
+Fig.~\ref{fig:iso} and Table~\ref{tab:iso} report the three-trial medians and ranges. Under MIG-backed domains, Tenant A maintains $\approx$100\% throughput retention and near-unity P99 latency as Tenant B scales to six readers. Under Shared MPS, Tenant A degrades monotonically, dropping to 81.2\% retention and 1.33$\times$ P99 slowdown at six neighbor readers (Table~\ref{tab:iso}). Although MIG's smaller 46-SM slice starts with a higher uncontended P99 bound than full-GPU MPS, it stays flat under load while Shared MPS degrades past it. Because the two modes have different SM budgets, this experiment evaluates normalized QoS isolation under MIG rather than raw peak throughput. All 24 trials passed data verification; host logs recorded NVIDIA driver assertions during experiment execution or MIG reconfiguration without H100 Xid errors.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_e3_isolation.pdf}
+\caption{Multi-tenant SCADA I/O isolation across Tenant B reader counts (3-trial medians with min--max ranges; Tenant A fixed at 4 readers). (a) Paired Tenant A throughput retention. (b) Paired Tenant A sampled P99 slowdown.}
+\label{fig:iso}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Tenant A Isolation Medians and Absolute P99 Bounds (3 Trials/Condition)}
+\label{tab:iso}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}rccXX@{}}
+\toprule
+\textbf{B} & \textbf{MIG Ret.} & \textbf{MPS Ret.} & \textbf{MIG P99} & \textbf{MPS P99} \\
+\textbf{readers} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(T1$\rightarrow$T2)} & \textbf{(T1$\rightarrow$T2)} \\
+\midrule
+1 & 99.49\% & 94.62\% & \shortstack{1.00$\times$\\(15.4$\rightarrow$15.4\,ms)} & \shortstack{1.12$\times$\\(12.3$\rightarrow$13.8\,ms)} \\
+2 & 101.05\% & 90.67\% & \shortstack{1.03$\times$\\(15.4$\rightarrow$15.9\,ms)} & \shortstack{1.17$\times$\\(12.3$\rightarrow$14.3\,ms)} \\
+4 & 100.52\% & 86.10\% & \shortstack{1.00$\times$\\(15.4$\rightarrow$15.4\,ms)} & \shortstack{1.25$\times$\\(12.3$\rightarrow$15.4\,ms)} \\
+6 & 100.52\% & 81.17\% & \shortstack{1.00$\times$\\(15.4$\rightarrow$15.9\,ms)} & \shortstack{1.33$\times$\\(12.3$\rightarrow$16.4\,ms)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Named Slab Cross-Pod Index Reuse}
+\label{sec:eval_reuse}
+To measure the practical benefit of Named Slabs for low-latency Pod startup and scale-out on a real GPU storage application, we evaluate GustANN~\cite{jiang_gustann_2025} (a GPU-accelerated DiskANN~\cite{subramanya_diskann_2019} vector search system) on SIFT10M (256 fixed queries, 64\,MiB SCADA cache, recall@10 threshold 0.90). Application Pods run as non-root UID 1006 with dropped capabilities, 32 CPUs, 32\,GiB RAM, and 4\,GiB GPU / 70\% MPS claims; the SCADA server holds 8\,GiB / 30\% MPS.
+
+We compare two strategies across three complete paired trials (60 measured Pod episodes after a discarded 20-episode warm-up; an incomplete fourth trial was excluded when the experiment stopped after three complete paired trials):
+\begin{itemize}
+\item \textbf{Rebuild (30 Pods):} Every Pod constructs the 2.73\,GB (2.54\,GiB) DiskANN graph index, writes the index into SCADA and flushes it via checked \texttt{portal.sync()}, and executes the 256-query batch.
+\item \textbf{Reuse (3 Writers + 27 Readers):} Episode 1 runs an Initial Writer that builds, writes, and flushes the index into a Named Slab (charged 4\,GiB once), truncates the local disk-index file to its 4\,KiB header, and exits. Episodes 2--10 launch nine independent Reader Pods that mount the shared PVC, reopen the Named Slab, assert header-only local input, and execute the query batch.
+\end{itemize}
+
+Fig.~\ref{fig:reuse} and Table~\ref{tab:reuse} summarize the phase breakdown. Index construction dominates both Initial Writers and Rebuild Pods ($\approx$327\,s median completed work), whereas reopening the retained Named Slab eliminates index construction and writing to SCADA, cutting Reader Pod work to \textbf{2.44\,s} ($\approx$134$\times$ lower). Across a 10-Pod sequence, Reuse reduces cumulative application work by \textbf{9.34$\times$} (3272.0\,s to 350.4\,s) and end-to-end request-to-completion time by \textbf{8.44$\times$}, paying off immediately at the second Pod.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_e4_reuse.pdf}
+\caption{SIFT10M Named Slab phase-time breakdown (3 paired trials: 3 Writers, 30 Rebuild Pods, 27 Reopen Readers). (a) Full scale showing construction dominance; annotations report median completed application runtime (excluding Kubernetes provisioning and Pod startup). (b) Zoomed non-construction phases (sum of per-phase medians).}
+\label{fig:reuse}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{SIFT10M Phase Medians and Query Verification (3 Paired Trials; Work Includes Query and Process Overhead)}
+\label{tab:reuse}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lrrrrr@{}}
+\toprule
+\textbf{Role ($n$)} & \textbf{Build} & \textbf{Open} & \textbf{Write} & \textbf{Work} & \textbf{Query} \\
+ & \textbf{(s)} & \textbf{(s)} & \textbf{(s)} & \textbf{(s)} & \textbf{(ms)} \\
+\midrule
+Initial Writer (3) & 322.71 & 2.20 & 2.60 & 327.95 & 78.06 \\
+Rebuild Pod (30) & 321.81 & 1.98 & 2.59 & 327.16 & 76.96 \\
+Reopen Reader (27) & 0.00 & 2.06 & 0.00 & \textbf{2.44} & 102.01 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All Readers achieved recall@10 above 0.966, matched their Writer's exact query result hash, and preserved the single 4\,GiB retained charge. Reopened Reader query batches were slightly slower than post-build batches (102.0\,ms vs.\ 77.0--78.1\,ms) because writing the index warms the portal cache whereas each Reader starts cold; overall speedups come from skipping index construction.
+
+\section{Discussion and Future Work}
+\label{sec:discussion}
+Our prototype shows that standard Kubernetes controllers, DRA, and CSI can orchestrate GPU-initiated storage without placing control-plane software on the GPU data path. Shared SwapDomains amortize server GPU and NVMe initialization costs across tenants, whereas on-demand dedicated SwapDomains provide namespace-level storage isolation when required. The trade-off between these modes depends on provider policy and tenant workload profiles.
+
+\textbf{Bandwidth QoS and I/O Isolation.}
+Our current implementation enforces storage-capacity accounting ($\text{NamedSlabs} + \text{Temporary} \le \text{Usable}$) and GPU execution isolation through MIG, but does not yet enforce runtime NVMe or PCIe bandwidth reservations. Capacity quotas prevent one tenant from exhausting another tenant's storage space, yet competing workloads sharing a SwapDomain's NVMe SSDs or traversing shared PCIe links can still contend for I/O bandwidth and degrade tail latency. Adding bandwidth QoS to our framework remains future work. First, advertising per-domain NVMe and PCIe link bandwidth as consumable DRA capacities would let the scheduler co-locate latency-sensitive and bandwidth-heavy tenants only when aggregate bandwidth budgets hold. Second, pairing DRA bandwidth reservations with lightweight rate limiting or weighted fair queueing inside the SCADA server's GPU worker scheduler would protect predictable P99 read latency and enable stronger multi-tenant SLAs on shared domains. Because our framework already propagates per-Pod authenticated client identities and quotas to the SCADA server registry, bandwidth tiers can be integrated without changing tenant application code.
+
+\section{Related Work}
+\textbf{GPU-Initiated and Direct Storage.}
+NVIDIA GPUDirect Storage (GDS)~\cite{nvidia_gds_docs} eliminates CPU bounce buffers via direct DMA between NVMe/fabric storage and GPU memory, but remains CPU-initiated and performs best on coarser transfers. BaM~\cite{qureshi_bam_2023} introduced GPU-initiated, fine-grained NVMe access from CUDA threads via a GPU-resident cache and submission queues, and AMD ROCm XIO~\cite{amd_rocm_xio_docs} provides device-side I/O primitives for NVMe and RDMA on AMD GPUs. NVIDIA's SCADA architecture~\cite{nvidia_scada_sdk_2026,nvidia_scada_client} structures GPU-initiated access as a client--server runtime; NVIDIA's September 2026 SCADA Server SDK, Storage Lender Service, and CLI let storage vendors (such as an IBM Storage Scale prototype) build interoperable servers. Rather than modifying the wire protocol or storage backend, our framework adds multi-tenant lifecycle management, topology-aware DRA co-allocation, and cross-Pod Named Slab reuse on top of these runtimes.
+
+\textbf{Kubernetes GPU and Storage Orchestration.}
+Traditional Kubernetes device plugins expose opaque integer GPU counts and cannot express cross-device compatibility or consumable memory fractions. Kubernetes DRA~\cite{k8s_dra_docs} and the NVIDIA DRA GPU driver~\cite{nvidia_dra_driver} introduce structured parameters, \texttt{ConsumableShares}, and MIG/MPS configuration~\cite{nvidia_mig_guide,nvidia_mps_docs}, while CSI~\cite{csi_spec} standardizes volume lifecycles. Our framework couples these mechanisms through pair-first compound claims, device-scoped cross-claim MPS sharing, and CSI-backed Named Slab authorization that stays off the GPU data path.
+
+\textbf{SSD-Backed Vector Search.}
+DiskANN~\cite{subramanya_diskann_2019} enables billion-scale ANNS on SSDs with low RAM footprint, and GustANN~\cite{jiang_gustann_2025} accelerates DiskANN graph search on GPUs. Both rely on costly index construction prior to serving; our vector search evaluation shows how Named Slabs let independent Kubernetes Reader Pods reuse a constructed DiskANN index immediately without duplicating retained storage.
+
+\section{Conclusion}
+Our framework enables cloud providers to offer GPU-initiated storage as a multi-tenant service on existing Kubernetes-based cloud infrastructure. It supports both shared SCADA servers and dedicated SwapDomains provisioned on demand, using DRA to coordinate GPU--storage placement. An extended NVIDIA DRA driver enables MPS sharing across independent claims, while CSI manages access to Named Slabs. These mechanisms allow providers to offer different service modes and decouple application, server, and data lifetimes using Kubernetes resource-management interfaces.
+
+On an NVIDIA H100, SCADA inside Kubernetes matches native steady-state read throughput and sampled P99 latency, with median request-to-Ready latencies of approximately 1.1\,s for existing domains and 24.5\,s for newly provisioned dedicated domains. In the evaluated Kubernetes schedules, compatibility constraints eliminate invalid placements and locality ordering increases estimated aggregate bandwidth by 92\% in the 32-client configuration. Native SCADA contention experiments show that MIG-backed domains maintain stable throughput as competing readers increase. Named Slabs avoid rebuilding a vector search index in subsequent Pods, reducing median application runtime from 327.16\,s to 2.44\,s. These results show that cloud providers can offer GPU-initiated storage as an on-demand, multi-tenant service without penalizing its GPU-initiated read path.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

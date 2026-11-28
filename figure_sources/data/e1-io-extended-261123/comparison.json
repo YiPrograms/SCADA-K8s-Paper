@@ -1,0 +1,123 @@
+{
+  "native": {
+    "n": 31,
+    "logicalReadGBps": {
+      "median": 2.03491,
+      "minimum": 2.01941,
+      "maximum": 2.07577
+    },
+    "p99MsUpperBound": {
+      "median": 10.368,
+      "minimum": 10.112,
+      "maximum": 10.624
+    },
+    "blocks": [
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-01-native/run",
+        "medianLogicalReadGBps": 2.03127,
+        "medianP99MsUpperBound": 10.432
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-04-native/run",
+        "medianLogicalReadGBps": 2.0275600000000003,
+        "medianP99MsUpperBound": 10.56
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-06-native/run",
+        "medianLogicalReadGBps": 2.0327,
+        "medianP99MsUpperBound": 10.496
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-07-native/run",
+        "medianLogicalReadGBps": 2.0345899999999997,
+        "medianP99MsUpperBound": 10.368
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-native-261123-fine-n10",
+        "medianLogicalReadGBps": 2.04711,
+        "medianP99MsUpperBound": 10.368
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-native-261123-fine-repeat5",
+        "medianLogicalReadGBps": 2.05845,
+        "medianP99MsUpperBound": 10.368
+      }
+    ]
+  },
+  "kubernetes": {
+    "n": 31,
+    "logicalReadGBps": {
+      "median": 2.02935,
+      "minimum": 2.02328,
+      "maximum": 2.04163
+    },
+    "p99MsUpperBound": {
+      "median": 10.368,
+      "minimum": 10.24,
+      "maximum": 10.496
+    },
+    "blocks": [
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-02-kubernetes/run",
+        "medianLogicalReadGBps": 2.02916,
+        "medianP99MsUpperBound": 10.496
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-03-kubernetes/run",
+        "medianLogicalReadGBps": 2.0267749999999998,
+        "medianP99MsUpperBound": 10.496
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-05-kubernetes/run",
+        "medianLogicalReadGBps": 2.037655,
+        "medianP99MsUpperBound": 10.368
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-drift-261123-abba8-v2/block-08-kubernetes/run",
+        "medianLogicalReadGBps": 2.03839,
+        "medianP99MsUpperBound": 10.368
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-k8s-261123-fine-n10",
+        "medianLogicalReadGBps": 2.02722,
+        "medianP99MsUpperBound": 10.432
+      },
+      {
+        "path": "/home/nthu1/yi-artifacts/runs/e1-io-k8s-261123-fine-repeat5",
+        "medianLogicalReadGBps": 2.03523,
+        "medianP99MsUpperBound": 10.24
+      }
+    ]
+  },
+  "comparison": {
+    "kubernetesBandwidthRelativePercent": 99.72676924286579,
+    "kubernetesBandwidthDifferencePercent": -0.27323075713422407,
+    "kubernetesP99RelativePercent": 99.99999999999999,
+    "kubernetesP99DifferencePercent": 0.0
+  },
+  "protocol": {
+    "secondsPerTrial": 8.0,
+    "pages": 65536,
+    "workingSetBytes": 268435456,
+    "portalCacheBytes": 1048576,
+    "readSizeBytes": 4096,
+    "serverGPU": "GPU-8bffff42-be8e-a6ae-034e-972db68af022",
+    "ssd": "0000:42:00.0@162510C13925",
+    "serverMemoryGiB": 8,
+    "clientMemoryGiB": 4,
+    "serverMPSPercent": 30,
+    "clientMPSPercent": 70,
+    "serverSHA256": "c597ecb98e640d81d43632b333fbaee1a83a84064688b27fad2d504141a2ef3f",
+    "clientSHA256": "8695fef3b93e168bb5a3aeb5fad3d06c705288d68f3c8ff18f16e03f6fe39ffd",
+    "metric": "SCADA logical 4-KiB page-demand GB/s; not NVMe physical throughput",
+    "latency": "GPU global timer; one of every 64 portal.get calls; P99 is the upper bound of a 128-us histogram bin",
+    "timeBoundary": "steady-state CUDA read loop; excludes Kubernetes scheduling and preparation"
+  },
+  "limitations": [
+    "Logical page-demand bandwidth, not measured physical NVMe bytes",
+    "P99 is the upper bound of a 128-us histogram bucket, sampled 1/64 calls",
+    "One H100, one approved SSD, 4-KiB reads, one 256-MiB working set",
+    "Identical modified SCADA binaries: isolates deployment overhead, not upstream code changes",
+    "Trials inside one domain instance are correlated; block count is shown per mode"
+  ]
+}
