@@ -12,7 +12,7 @@
 - `make clean`：清除編譯暫存，保留 PDF。
 - `make figures`：重新產圖，需要 Python、NumPy、Matplotlib。
 - `make source`：在上一層產生 `Submission.zip`，可直接匯入 Overleaf。
-- `OVERLEAF_TOKEN=... make sync-overleaf`：透過暫存目錄僅同步 `main.tex`、`references.bib`、`IEEEtran.cls`/`bst` 與 `figures/*.pdf` 至 Overleaf（不寫入 token）。
+- `make sync-overleaf`：自動讀取 `.env`（已加入 `.gitignore`）中的 `OVERLEAF_TOKEN`，透過暫存目錄僅同步 `main.tex`、`references.bib`、`IEEEtran.cls`/`bst` 與 `figures/*.pdf` 至 Overleaf。
 
 Overleaf 主文件選 `main.tex`，編譯器選 **pdfLaTeX**。
 來源包不含已編譯的主文件 PDF 或暫存檔。

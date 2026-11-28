@@ -24,6 +24,7 @@ source: all
 
 sync-overleaf:
 	@set -e; \
+	if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
 	SYNC_DIR=$$(mktemp -d /tmp/overleaf-sync.XXXXXX); \
 	trap 'rm -rf "$$SYNC_DIR"' EXIT; \
 	REV=$$(git rev-parse --short HEAD 2>/dev/null || echo "local"); \
