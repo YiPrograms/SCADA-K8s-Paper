@@ -118,7 +118,7 @@ The system exposes five core abstractions:
 \item \textbf{SwapDomain:} A provider-managed CRD representing one SCADA Server Pod, its independent infrastructure GPU/MIG \texttt{ResourceClaim}, and an exclusively owned set of whole NVMe SSDs.
 \item \textbf{DomainGPUPair:} A reusable DRA device published per verified legal $(\text{GPU}, \text{SwapDomain})$ edge, carrying exact device identities and a locality tier.
 \item \textbf{Temporary Swap Slab:} Temporary swap storage allocated by a running client within its DRA-reserved \texttt{swapCapacity} and freed upon completion.
-\item \textbf{Named Slab:} A namespace-scoped storage extent backed by a specific SwapDomain and represented by a static CSI PV/PVC pair so independent Pods can reopen it after the creating Writer exits.
+\item \textbf{Named Slab:} A reusable, namespace-scoped storage abstraction we design on top of SCADA to decouple shared datasets (such as vector search indexes) from individual Pod lifetimes, letting subsequent Pods reopen them via a static CSI PV/PVC pair without rebuilding.
 \end{itemize}
 
 Listing~1 shows a minimal \texttt{ScadaRequest} specification illustrating how a tenant declares GPU sharing, temporary swap quota, domain isolation mode, and Named Slab intent without referencing host hardware.
@@ -190,7 +190,7 @@ Because a SCADA server runs persistent CUDA worker kernels on its server GPU, sh
 
 \subsection{Named Slabs and Cross-Pod Data Reuse}
 \label{sec:design_named}
-Fig.~\ref{fig:named}(a) contrasts original temporary swap slabs with our Named Slab lifecycle. Throughout this paper, we use the term \emph{Named Slabs} rather than persistent slabs because the primary capability is safe cross-Pod sharing and reuse within an active backend generation, not crash recovery across server restarts. A tenant creates a Named Slab by specifying \texttt{namedSlab.create.\{name, capacity\}} in a \texttt{ScadaRequest}. Because the target SwapDomain is not known until Kubernetes DRA schedules the Pod, the controller uses a \emph{DRA-first} flow: the initial Writer Pod has \emph{no PVC mount}, avoiding a circular dependency between CSI provisioning and DRA scheduling. Instead, its compound DRA claim reserves \texttt{swapCapacity + create.capacity}.
+Because original SCADA frees swap extents as soon as a client disconnects, cloud services cannot share prebuilt data structures across replica Pods, rolling restarts, or short-lived query Pods for low-latency serving. To enable this capability, we introduce \emph{Named Slabs}, a framework-managed abstraction that gives GPU-accessible on-NVMe datasets a stable, namespace-scoped identity decoupled from Pod lifetimes. Fig.~\ref{fig:named}(a) contrasts original temporary swap slabs with our Named Slab lifecycle. Throughout this paper, we use the term \emph{Named Slabs} rather than persistent slabs because the primary capability is safe cross-Pod sharing and reuse within an active backend generation, not crash recovery across server restarts. A tenant creates a Named Slab by specifying \texttt{namedSlab.create.\{name, capacity\}} in a \texttt{ScadaRequest}. Because the target SwapDomain is not known until Kubernetes DRA schedules the Pod, the controller uses a \emph{DRA-first} flow: the initial Writer Pod has \emph{no PVC mount}, avoiding a circular dependency between CSI provisioning and DRA scheduling. Instead, its compound DRA claim reserves \texttt{swapCapacity + create.capacity}.
 
 \begin{figure*}[!t]
 \centering
