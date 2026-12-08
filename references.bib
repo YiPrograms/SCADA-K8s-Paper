@@ -1,5 +1,5 @@
 @misc{nvidia_scada_sdk_2026,
-  author       = {Vikram Sharma Mailthody and {NVIDIA}},
+  author       = {Harish Arora and Vikram Sharma Mailthody and Kiran K. Modukuri and C. J. Newburn},
   title        = {Expanding {AI} Storage Access with {NVIDIA} {cuObject} and the {NVIDIA} {SCADA} Server {SDK}},
   howpublished = {NVIDIA Technical Blog},
   month        = sep,
@@ -15,13 +15,33 @@
   note         = {[Online; accessed Nov. 2026]. Available: \url{https://github.com/NVIDIA/scada-client}}
 }
 
+@misc{newburn_storage_implications_2025,
+  author       = {C. J. Newburn and Wen-Mei Hwu},
+  title        = {Storage Implications for the New Generation of {AI} Applications},
+  howpublished = {SNIA Developer Conference (SDC '25)},
+  month        = sep,
+  year         = {2025},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://www.snia.org/sites/default/files/2025-10/SNIA-SDC25-Newburn-Storage-Implications-New-Gen-AI-Apps.pdf}}
+}
+
 @inproceedings{qureshi_bam_2023,
-  author    = {Zaid Qureshi and Vikram Sharma Mailthody and Isaac Gelado and Seungwon Min and Amna Masood and Jeongmin Park and Jinjun Xiong and C. J. Newburn and Dmitri Vainbrand and I-Hsin Chung and Michael Garland and William Dally and Wen-mei Hwu},
+  author    = {Zaid Qureshi and Vikram Sharma Mailthody and Isaac Gelado and Seungwon Min and Amna Masood and Jeongmin Park and Jinjun Xiong and C. J. Newburn and Dmitri Vainbrand and I-Hsin Chung and Michael Garland and William Dally and Wen-Mei Hwu},
   title     = {{GPU}-Initiated On-Demand High-Throughput Storage Access in the {BaM} System Architecture},
   booktitle = {Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS '23)},
   year      = {2023},
   pages     = {325--339},
   doi       = {10.1145/3575693.3575748}
+}
+
+@article{park_gids_2024,
+  author  = {Jeongmin Brian Park and others},
+  title   = {Accelerating Sampling and Aggregation Operations in {GNN} Frameworks with {GPU} Initiated Direct Storage Accesses},
+  journal = {Proceedings of the VLDB Endowment (PVLDB)},
+  volume  = {17},
+  number  = {6},
+  year    = {2024},
+  pages   = {1227--1240},
+  note    = {Available: \url{https://www.vldb.org/pvldb/vol17/p1227-park.pdf}}
 }
 
 @misc{nvidia_gds_docs,
@@ -30,6 +50,14 @@
   howpublished = {NVIDIA Documentation Hub},
   year         = {2026},
   note         = {[Online; accessed Nov. 2026]. Available: \url{https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html}}
+}
+
+@misc{amd_rocm_xio_docs,
+  author       = {{Advanced Micro Devices, Inc.}},
+  title        = {{ROCm} {XIO} Documentation: Memory Modes, Allocation, and Coherence},
+  howpublished = {AMD ROCm Documentation},
+  year         = {2026},
+  note         = {Beta 0.1.0. [Online; accessed Nov. 2026]. Available: \url{https://rocm.docs.amd.com/projects/rocm-xio/en/beta-0.1.0/conceptual/memory-modes.html}}
 }
 
 @inproceedings{subramanya_diskann_2019,
@@ -50,7 +78,19 @@
   year    = {2025},
   pages   = {1--27},
   doi     = {10.1145/3769799},
-  note    = {GustANN open-source implementation: \url{https://github.com/thustorage/GustANN}}
+  note    = {{GustANN} open-source implementation: \url{https://github.com/thustorage/GustANN}}
+}
+
+@article{yu_vineyard_2023,
+  author  = {Wenyuan Yu and others},
+  title   = {Vineyard: Optimizing Data Sharing in Data-Intensive Analytics},
+  journal = {Proceedings of the ACM on Management of Data (PACMMOD)},
+  volume  = {1},
+  number  = {2},
+  month   = jun,
+  year    = {2023},
+  pages   = {200:1--200:27},
+  doi     = {10.1145/3589780}
 }
 
 @misc{k8s_dra_docs,
@@ -61,12 +101,79 @@
   note         = {[Online; accessed Nov. 2026]. Available: \url{https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/}}
 }
 
+@misc{kep_4816_dra_prioritized,
+  author       = {{The Kubernetes Authors}},
+  title        = {{KEP}-4816: {DRA} Prioritized Alternatives in Device Requests},
+  howpublished = {Kubernetes Enhancement Proposal},
+  year         = {2025},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/4816-dra-prioritized-list}}
+}
+
+@misc{kep_5075_dra_consumable,
+  author       = {{The Kubernetes Authors}},
+  title        = {{KEP}-5075: {DRA} Consumable Capacity},
+  howpublished = {Kubernetes Enhancement Proposal},
+  year         = {2025},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/5075-dra-consumable-capacity}}
+}
+
+@misc{nvidia_dra_driver,
+  author       = {{Kubernetes SIGs} and {NVIDIA Corporation}},
+  title        = {{DRA} Driver for {NVIDIA} {GPUs}: Architecture},
+  howpublished = {Kubernetes SIGs Documentation},
+  year         = {2026},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/concepts/architecture/}}
+}
+
 @misc{csi_spec,
   author       = {{Container Storage Interface Authors}},
   title        = {Container Storage Interface ({CSI}) Specification},
   howpublished = {GitHub Repository},
   year         = {2026},
   note         = {[Online; accessed Nov. 2026]. Available: \url{https://github.com/container-storage-interface/spec}}
+}
+
+@misc{csi_topology_docs,
+  author       = {{Kubernetes CSI Authors}},
+  title        = {Kubernetes {CSI} Developer Documentation: Topology},
+  howpublished = {Kubernetes CSI Documentation},
+  year         = {2026},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://kubernetes-csi.github.io/docs/topology.html}}
+}
+
+@misc{mishina_aiu_kubernetes_2025,
+  author       = {Takuya Mishina and Tatsuhiro Chiba},
+  title        = {A Journey and Lessons Learned to Enable {IBM} {AIU} Accelerators in {Kubernetes}},
+  howpublished = {KubeCon + CloudNativeCon Japan 2025},
+  month        = jun,
+  year         = {2025},
+  note         = {[Online; accessed Nov. 2026]. Available: \url{https://static.sched.com/hosted_files/kccncjpn2025/ea/KubeCon%20Japan%202025%20-%20A%20journey%20and%20Lessons%20Learned%20to%20enable%20IBM%20AIU%20Accelerators%20in%20Kubernetes.pdf}}
+}
+
+@inproceedings{yeh_kubeshare_2020,
+  author    = {Ting-An Yeh and Hung-Hsin Chen and Jerry Chou},
+  title     = {{KubeShare}: A Framework to Manage {GPUs} as First-Class and Shared Resources in Container Cloud},
+  booktitle = {Proceedings of the 29th International Symposium on High-Performance Parallel and Distributed Computing (HPDC '20)},
+  year      = {2020},
+  pages     = {173--184},
+  doi       = {10.1145/3369583.3392679}
+}
+
+@inproceedings{zhao_hived_2020,
+  author    = {Hanyu Zhao and others},
+  title     = {{HiveD}: Sharing a {GPU} Cluster for Deep Learning with Guarantees},
+  booktitle = {14th USENIX Symposium on Operating Systems Design and Implementation (OSDI '20)},
+  year      = {2020},
+  pages     = {515--532}
+}
+
+@inproceedings{li_miso_2022,
+  author    = {Baolin Li and Tirthak Patel and Siddharth Samsi and Vijay Gadepally and Devesh Tiwari},
+  title     = {{MISO}: Exploiting Multi-Instance {GPU} Capability on Multi-Tenant {GPU} Clusters},
+  booktitle = {Proceedings of the 13th Symposium on Cloud Computing (SoCC '22)},
+  year      = {2022},
+  pages     = {173--189},
+  doi       = {10.1145/3542929.3563510}
 }
 
 @misc{nvidia_mig_guide,
@@ -83,28 +190,4 @@
   howpublished = {NVIDIA Documentation Hub},
   year         = {2026},
   note         = {[Online; accessed Nov. 2026]. Available: \url{https://docs.nvidia.com/deploy/mps/index.html}}
-}
-
-@misc{nvidia_dra_driver,
-  author       = {{NVIDIA Corporation}},
-  title        = {{DRA} Driver for {NVIDIA} {GPUs}: {GPU} Sharing with Multi-Process Service},
-  howpublished = {Kubernetes SIGs Documentation},
-  year         = {2026},
-  note         = {[Online; accessed Nov. 2026]. Available: \url{https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/guides/mps/}}
-}
-
-@misc{nvidia_cuda_uuid,
-  author       = {{NVIDIA Corporation}},
-  title        = {{CUDA} Driver {API} Reference: Device Management (\texttt{cuDeviceGetUuid\_v2})},
-  howpublished = {NVIDIA CUDA Toolkit 13.0 Documentation},
-  year         = {2025},
-  note         = {[Online; accessed Nov. 2026]. Available: \url{https://docs.nvidia.com/cuda/archive/13.0.0/cuda-driver-api/group__CUDA__DEVICE.html}}
-}
-
-@misc{amd_rocm_xio_docs,
-  author       = {{Advanced Micro Devices, Inc.}},
-  title        = {{ROCm} {XIO} Documentation: Memory Modes, Allocation, and Coherence},
-  howpublished = {AMD ROCm Documentation},
-  year         = {2026},
-  note         = {Beta 0.1.0. [Online; accessed Nov. 2026]. Available: \url{https://rocm.docs.amd.com/projects/rocm-xio/en/beta-0.1.0/conceptual/memory-modes.html}}
 }
