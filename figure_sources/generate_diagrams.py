@@ -1036,7 +1036,7 @@ def build_fig4_e2_topology():
       (c) Compat-Only DRA (all 8 pairs legal but cross NUMA bridges through Sockets, 4 non-overlapping lanes)
       (d) Ours: Topology-Aware DRA (all 8 pairs local within their NUMA PCIe bridges; Socket uplinks idle)
     """
-    d = DrawioDiagram("Full-Topology-ABCD", 1080, 848)
+    d = DrawioDiagram("Full-Topology-ABCD", 1080, 732)
 
     pair_stroke = [
         "#1d4ed8",  # p0 Blue
@@ -1069,15 +1069,15 @@ def build_fig4_e2_topology():
     ]
 
     def draw_panel(x0, y0, panel_title, mode):
-        d.add_box(x0, y0, 524, 404, title=panel_title, color="gray", dashed=True,
-                  title_size=7.4, align="center", valign="top", zorder=1)
+        d.add_box(x0, y0, 524, 346, title=panel_title, color="gray", dashed=True,
+                  title_size=7.4, align="center", valign="top", pad_y=6, zorder=1)
 
-        mid_y = y0 + 206
-        top_br_y = mid_y - 72   # h=24
-        bot_br_y = mid_y + 48   # h=24
-        top_dev_y = y0 + 36
-        bot_dev_y = y0 + 360
-        dev_w, dev_h = 34, 24
+        mid_y = y0 + 177
+        top_br_y = mid_y - 62   # y0 + 115, h=22
+        bot_br_y = mid_y + 40   # y0 + 217, h=22
+        top_dev_y = y0 + 30
+        bot_dev_y = y0 + 306
+        dev_w, dev_h = 34, 23
 
         s_geom = []
         for sock in range(2):
@@ -1091,22 +1091,22 @@ def build_fig4_e2_topology():
             sx, scx, gx_list, dx_list = s_geom[sock]
 
             sock_sub = "50 GB/s fabric" if mode == "topology" else ""
-            d.add_box(scx - 62, mid_y - 17, 124, 34, title=f"Socket {sock}", subtitle=sock_sub,
-                      color="white", title_size=6.6, sub_size=5.0, lw=1.2, zorder=7)
+            d.add_box(scx - 62, mid_y - 16, 124, 32, title=f"Socket {sock}", subtitle=sock_sub,
+                      color="white", title_size=6.5, sub_size=4.9, lw=1.2, zorder=7)
 
             br_sub = "96 GB/s" if mode == "topology" else ""
-            d.add_box(sx + 14, top_br_y, 220, 24, title=f"NUMA {sock*2} PCIe Bridge" + (f" ({br_sub})" if br_sub else ""),
-                      color="purple" if mode == "topology" else "gray", title_size=5.4, lw=0.9, zorder=7)
-            d.add_box(sx + 14, bot_br_y, 220, 24, title=f"NUMA {sock*2+1} PCIe Bridge" + (f" ({br_sub})" if br_sub else ""),
-                      color="purple" if mode == "topology" else "gray", title_size=5.4, lw=0.9, zorder=7)
+            d.add_box(sx + 14, top_br_y, 220, 22, title=f"NUMA {sock*2} PCIe Bridge" + (f" ({br_sub})" if br_sub else ""),
+                      color="purple" if mode == "topology" else "gray", title_size=5.3, lw=0.9, zorder=7)
+            d.add_box(sx + 14, bot_br_y, 220, 22, title=f"NUMA {sock*2+1} PCIe Bridge" + (f" ({br_sub})" if br_sub else ""),
+                      color="purple" if mode == "topology" else "gray", title_size=5.3, lw=0.9, zorder=7)
 
             up_lbl = "25 GB/s" if mode == "topology" else ""
-            d.add_edge([(scx, top_br_y + 24), (scx, mid_y - 17)], color="#999999", lw=1.0, dashed=True,
-                       arrow_end=False, label=up_lbl, label_pos=(scx, (top_br_y + 24 + mid_y - 17) / 2),
-                       fontsize=5.4, zorder=2)
-            d.add_edge([(scx, mid_y + 17), (scx, bot_br_y)], color="#999999", lw=1.0, dashed=True,
-                       arrow_end=False, label=up_lbl, label_pos=(scx, (mid_y + 17 + bot_br_y) / 2),
-                       fontsize=5.4, zorder=2)
+            d.add_edge([(scx, top_br_y + 22), (scx, mid_y - 16)], color="#999999", lw=1.0, dashed=True,
+                       arrow_end=False, label=up_lbl, label_pos=(scx, (top_br_y + 22 + mid_y - 16) / 2),
+                       fontsize=5.2, zorder=2)
+            d.add_edge([(scx, mid_y + 16), (scx, bot_br_y)], color="#999999", lw=1.0, dashed=True,
+                       arrow_end=False, label=up_lbl, label_pos=(scx, (mid_y + 16 + bot_br_y) / 2),
+                       fontsize=5.2, zorder=2)
 
             top_numa = sock * 2
             bot_numa = sock * 2 + 1
@@ -1129,14 +1129,14 @@ def build_fig4_e2_topology():
             for i, gid in enumerate(top_g_ids):
                 gx = gx_list[i]
                 d.add_box(gx, top_dev_y - 1, dev_w, dev_h + 2, title=f"G{gid}",
-                          color=gpu_col(gid), title_size=6.6, lw=1.5, icon="chip_box", zorder=8)
+                          color=gpu_col(gid), title_size=6.5, lw=1.5, icon="chip_box", zorder=8)
                 d.add_edge([(gx + dev_w/2, top_dev_y + dev_h + 2), (gx + dev_w/2, top_br_y)],
                            color="#cccccc", lw=0.85, arrow_end=False, zorder=2)
 
             for i, did in enumerate(top_d_ids):
                 dx = dx_list[i]
                 d.add_box(dx, top_dev_y - 2, dev_w, dev_h + 5, title=f"D{did}",
-                          color=dom_col(did), title_size=6.0, lw=1.0, icon="cylinder_box", zorder=8)
+                          color=dom_col(did), title_size=5.9, lw=1.0, icon="cylinder_box", zorder=8)
                 d.add_edge([(dx + dev_w/2, top_dev_y + dev_h + 3), (dx + dev_w/2, top_br_y)],
                            color="#cccccc", lw=0.85, arrow_end=False, zorder=2)
 
@@ -1144,34 +1144,32 @@ def build_fig4_e2_topology():
             for i, gid in enumerate(bot_g_ids):
                 gx = gx_list[i]
                 d.add_box(gx, bot_dev_y - 1, dev_w, dev_h + 2, title=f"G{gid}",
-                          color=gpu_col(gid), title_size=6.6, lw=1.5, icon="chip_box", zorder=8)
-                d.add_edge([(gx + dev_w/2, bot_br_y + 24), (gx + dev_w/2, bot_dev_y - 1)],
+                          color=gpu_col(gid), title_size=6.5, lw=1.5, icon="chip_box", zorder=8)
+                d.add_edge([(gx + dev_w/2, bot_br_y + 22), (gx + dev_w/2, bot_dev_y - 1)],
                            color="#cccccc", lw=0.85, arrow_end=False, zorder=2)
 
             for i, did in enumerate(bot_d_ids):
                 dx = dx_list[i]
                 d.add_box(dx, bot_dev_y - 2, dev_w, dev_h + 5, title=f"D{did}",
-                          color=dom_col(did), title_size=6.0, lw=1.0, icon="cylinder_box", zorder=8)
-                d.add_edge([(dx + dev_w/2, bot_br_y + 24), (dx + dev_w/2, bot_dev_y - 2)],
+                          color=dom_col(did), title_size=5.9, lw=1.0, icon="cylinder_box", zorder=8)
+                d.add_edge([(dx + dev_w/2, bot_br_y + 22), (dx + dev_w/2, bot_dev_y - 2)],
                            color="#cccccc", lw=0.85, arrow_end=False, zorder=2)
 
-            # (a) Show GPU & SSD port bandwidths symmetrically on ALL 4 NUMA groups!
+            # (a) Show GPU & SSD port bandwidths symmetrically on ALL 4 NUMA groups
             if mode == "topology":
-                # Top NUMA port BWs
-                d.add_box(gx_list[0], top_dev_y + 42, 78, 16, title="50 GB/s/GPU",
-                          color="white", title_size=5.1, title_bold=False, lw=0.5, zorder=6)
-                d.add_box(dx_list[1] - 4, top_dev_y + 42, 82, 16, title="12 GB/s/SSD",
-                          color="white", title_size=5.1, title_bold=False, lw=0.5, zorder=6)
-                # Bottom NUMA port BWs
-                d.add_box(gx_list[0], bot_dev_y - 36, 78, 16, title="50 GB/s/GPU",
-                          color="white", title_size=5.1, title_bold=False, lw=0.5, zorder=6)
-                d.add_box(dx_list[1] - 4, bot_dev_y - 36, 82, 16, title="12 GB/s/SSD",
-                          color="white", title_size=5.1, title_bold=False, lw=0.5, zorder=6)
+                d.add_box(gx_list[0], top_dev_y + 38, 78, 15, title="50 GB/s/GPU",
+                          color="white", title_size=5.0, title_bold=False, lw=0.5, zorder=6)
+                d.add_box(dx_list[1] - 4, top_dev_y + 38, 82, 15, title="12 GB/s/SSD",
+                          color="white", title_size=5.0, title_bold=False, lw=0.5, zorder=6)
+                d.add_box(gx_list[0], bot_dev_y - 31, 78, 15, title="50 GB/s/GPU",
+                          color="white", title_size=5.0, title_bold=False, lw=0.5, zorder=6)
+                d.add_box(dx_list[1] - 4, bot_dev_y - 31, 82, 15, title="12 GB/s/SSD",
+                          color="white", title_size=5.0, title_bold=False, lw=0.5, zorder=6)
 
             if mode == "ours":
                 for local_idx, (gid, d_pair_idx, lane_y) in enumerate([
-                    (top_g_ids[0], (0, 1), top_br_y - 16),
-                    (top_g_ids[1], (2, 3), top_br_y - 32),
+                    (top_g_ids[0], (0, 1), top_br_y - 14),
+                    (top_g_ids[1], (2, 3), top_br_y - 28),
                 ]):
                     col = pair_stroke[gid]
                     g_cx = gx_list[local_idx] + dev_w / 2
@@ -1182,8 +1180,8 @@ def build_fig4_e2_topology():
                                color=col, lw=1.45, arrow_end=True, zorder=5)
 
                 for local_idx, (gid, d_pair_idx, lane_y) in enumerate([
-                    (bot_g_ids[0], (0, 1), bot_br_y + 24 + 16),
-                    (bot_g_ids[1], (2, 3), bot_br_y + 24 + 32),
+                    (bot_g_ids[0], (0, 1), bot_br_y + 22 + 14),
+                    (bot_g_ids[1], (2, 3), bot_br_y + 22 + 28),
                 ]):
                     col = pair_stroke[gid]
                     g_cx = gx_list[local_idx] + dev_w / 2
@@ -1194,20 +1192,16 @@ def build_fig4_e2_topology():
                                color=col, lw=1.45, arrow_end=True, zorder=5)
 
             elif mode == "compat":
-                # Place 4 vertical tracks strictly in open gaps between devices (never colliding with GPU/SSD centers)
-                # GPU centers: sx+22, sx+62; SSD centers: sx+109, sx+148, sx+187, sx+226
                 tracks = [sx + 78, sx + 94, sx + 128, sx + 168]
-                # Top SSDs -> Bottom GPUs
                 for target_g_slot, d_pair_idx, tr_x, top_lane, bot_lane in [
-                    (0, (0, 1), tracks[2], y0 + 120, y0 + 294),
-                    (1, (2, 3), tracks[3], y0 + 104, y0 + 310),
+                    (0, (0, 1), tracks[2], y0 + 104, y0 + 252),
+                    (1, (2, 3), tracks[3], y0 + 91,  y0 + 265),
                 ]:
                     gid = bot_g_ids[target_g_slot]
                     col = pair_stroke[gid]
                     g_cx = gx_list[target_g_slot] + dev_w / 2
                     d0_cx = dx_list[d_pair_idx[0]] + dev_w / 2
                     d1_cx = dx_list[d_pair_idx[1]] + dev_w / 2
-                    # Clean T-junction into tr_x without backtracking over horizontal segment
                     if tr_x < d0_cx:
                         d.add_edge([(d1_cx, top_dev_y + dev_h + 2), (d1_cx, top_lane), (d0_cx, top_lane)],
                                    color=col, lw=1.45, arrow_end=False, zorder=4)
@@ -1225,10 +1219,9 @@ def build_fig4_e2_topology():
                             (g_cx, bot_lane), (g_cx, bot_dev_y - 1)
                         ], color=col, lw=1.45, arrow_end=True, zorder=4)
 
-                # Bottom SSDs -> Top GPUs
                 for target_g_slot, d_pair_idx, tr_x, bot_lane, top_lane in [
-                    (0, (0, 1), tracks[0], y0 + 326, y0 + 88),
-                    (1, (2, 3), tracks[1], y0 + 342, y0 + 74),
+                    (0, (0, 1), tracks[0], y0 + 278, y0 + 78),
+                    (1, (2, 3), tracks[1], y0 + 291, y0 + 66),
                 ]:
                     gid = top_g_ids[target_g_slot]
                     col = pair_stroke[gid]
@@ -1243,25 +1236,21 @@ def build_fig4_e2_topology():
                         (g_cx, top_lane), (g_cx, top_dev_y + dev_h + 1)
                     ], color=col, lw=1.45, arrow_end=True, zorder=4)
 
-        # Panel-wide cross-socket layer for (a) and (b)
         if mode == "topology":
             cx_mid = x0 + 262
             d.add_edge([(s_geom[0][1] + 62, mid_y), (s_geom[1][1] - 62, mid_y)],
                        color="#b91c1c", lw=1.2, dashed=True, arrow_end=False, zorder=5)
             d.add_box(cx_mid - 42, mid_y - 11, 84, 22, title="✗ 0 GB/s",
-                      color="red", title_size=5.9, lw=0.9, zorder=8)
+                      color="red", title_size=5.8, lw=0.9, zorder=8)
 
         elif mode == "invalid":
-            # ALL 8 GPUs & 16 Domains routed physically: SSD -> NUMA Bridge -> Socket -> Cross-Socket -> Socket -> NUMA Bridge -> GPU!
             sx0, scx0, gx0, dx0 = s_geom[0]
             sx1, scx1, gx1, dx1 = s_geom[1]
             cx_mid = x0 + 262
 
-            # 4 vertical tracks per socket strictly in open gaps between devices
             tr0 = [sx0 + 78, sx0 + 94, sx0 + 128, sx0 + 168]
             tr1 = [sx1 + 78, sx1 + 94, sx1 + 128, sx1 + 168]
 
-            # Helper to draw one top-half cross-socket pair routed through BOTH NUMA bridges & Sockets
             def route_top_cross(src_dx, d_pair, src_tr, dst_gx, dst_tr, gid, src_lane, dst_lane, cross_y):
                 col = pair_stroke[gid]
                 d0_x = src_dx[d_pair[0]] + dev_w / 2
@@ -1276,7 +1265,6 @@ def build_fig4_e2_topology():
                     (g_x, dst_lane), (g_x, top_dev_y + dev_h + 1)
                 ], color=col, lw=1.35, dashed=True, arrow_end=True, zorder=4)
 
-            # Helper to draw one bottom-half cross-socket pair routed through BOTH NUMA bridges & Sockets
             def route_bot_cross(src_dx, d_pair, src_tr, dst_gx, dst_tr, gid, src_lane, dst_lane, cross_y):
                 col = pair_stroke[gid]
                 d0_x = src_dx[d_pair[0]] + dev_w / 2
@@ -1291,32 +1279,25 @@ def build_fig4_e2_topology():
                     (g_x, dst_lane), (g_x, bot_dev_y - 1)
                 ], color=col, lw=1.35, dashed=True, arrow_end=True, zorder=4)
 
-            # Top 4 cross-socket pairs (cross_y in upper Socket band: mid_y-14 .. mid_y-2)
-            # D8,D9 (Sock1) -> G0 (Sock0, p0); D10,D11 (Sock1) -> G1 (Sock0, p1)
-            route_top_cross(dx1, (0, 1), tr1[2], gx0[0], tr0[0], 0, y0 + 120, y0 + 98, mid_y - 14)
-            route_top_cross(dx1, (2, 3), tr1[3], gx0[1], tr0[1], 1, y0 + 104, y0 + 82, mid_y - 6)
-            # D0,D1 (Sock0) -> G4 (Sock1, p4); D2,D3 (Sock0) -> G5 (Sock1, p5)
-            route_top_cross(dx0, (0, 1), tr0[2], gx1[0], tr1[0], 4, y0 + 120, y0 + 98, mid_y - 26)
-            route_top_cross(dx0, (2, 3), tr0[3], gx1[1], tr1[1], 5, y0 + 104, y0 + 82, mid_y - 20)
+            route_top_cross(dx1, (0, 1), tr1[2], gx0[0], tr0[0], 0, y0 + 104, y0 + 84, mid_y - 13)
+            route_top_cross(dx1, (2, 3), tr1[3], gx0[1], tr0[1], 1, y0 + 91,  y0 + 71, mid_y - 6)
+            route_top_cross(dx0, (0, 1), tr0[2], gx1[0], tr1[0], 4, y0 + 104, y0 + 84, mid_y - 24)
+            route_top_cross(dx0, (2, 3), tr0[3], gx1[1], tr1[1], 5, y0 + 91,  y0 + 71, mid_y - 19)
 
-            # Bottom 4 cross-socket pairs (cross_y in lower Socket band: mid_y+6 .. mid_y+26)
-            # D12,D13 (Sock1) -> G2 (Sock0, p2); D14,D15 (Sock1) -> G3 (Sock0, p3)
-            route_bot_cross(dx1, (0, 1), tr1[2], gx0[0], tr0[0], 2, y0 + 294, y0 + 324, mid_y + 14)
-            route_bot_cross(dx1, (2, 3), tr1[3], gx0[1], tr0[1], 3, y0 + 310, y0 + 340, mid_y + 6)
-            # D4,D5 (Sock0) -> G6 (Sock1, p6); D6,D7 (Sock0) -> G7 (Sock1, p7)
-            route_bot_cross(dx0, (0, 1), tr0[2], gx1[0], tr1[0], 6, y0 + 294, y0 + 324, mid_y + 26)
-            route_bot_cross(dx0, (2, 3), tr0[3], gx1[1], tr1[1], 7, y0 + 310, y0 + 340, mid_y + 20)
+            route_bot_cross(dx1, (0, 1), tr1[2], gx0[0], tr0[0], 2, y0 + 252, y0 + 276, mid_y + 13)
+            route_bot_cross(dx1, (2, 3), tr1[3], gx0[1], tr0[1], 3, y0 + 265, y0 + 289, mid_y + 6)
+            route_bot_cross(dx0, (0, 1), tr0[2], gx1[0], tr1[0], 6, y0 + 252, y0 + 276, mid_y + 24)
+            route_bot_cross(dx0, (2, 3), tr0[3], gx1[1], tr1[1], 7, y0 + 265, y0 + 289, mid_y + 19)
 
-            # Red cross-socket blocked badge right in the middle between Socket 0 and Socket 1
-            d.add_box(cx_mid - 50, mid_y - 12, 100, 24, title="✗ Blocked",
-                      color="red", title_size=6.2, lw=1.0, zorder=9)
+            d.add_box(cx_mid - 50, mid_y - 11, 100, 22, title="✗ Blocked",
+                      color="red", title_size=6.1, lw=1.0, zorder=9)
 
     draw_panel(8,   8,   "(a) Multi-GPU Topology & Link Budgets", "topology")
     draw_panel(548, 8,   "(b) Independent Allocation (Invalid Cross-Socket)", "invalid")
-    draw_panel(8,   420, "(c) Compat-Only DRA (Cross-NUMA)", "compat")
-    draw_panel(548, 420, "(d) Ours: Topology-Aware DRA (Local)", "ours")
+    draw_panel(8,   362, "(c) Compat-Only DRA (Cross-NUMA)", "compat")
+    draw_panel(548, 362, "(d) Ours: Topology-Aware DRA (Local)", "ours")
 
-    d.add_box(8, 828, 1064, 16,
+    d.add_box(8, 712, 1064, 16,
               title="Chips = GPUs (G0–G7); Cylinders = SwapDomains/SSDs (D0–D15).   Matching color & arrows = GPU–SwapDomain data paths.",
               color="white", title_size=6.0, title_bold=False, lw=0.0, rounded=False, zorder=2)
 

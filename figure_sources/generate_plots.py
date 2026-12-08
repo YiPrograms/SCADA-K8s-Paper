@@ -57,7 +57,7 @@ def plot_provisioning():
     seq = json.load(open(os.path.join(RUNS_DIR, "evaluation/e1-sequence.json")))
     states = seq["states"]
 
-    fig, ax = plt.subplots(figsize=(3.45, 2.05))
+    fig, ax = plt.subplots(figsize=(3.45, 1.82))
 
     labels = ["New Dedicated\n(Cold)", "Shared\nReuse", "Dedicated\nReuse"]
     keys = ["cold", "shared", "dedicated"]
@@ -93,48 +93,50 @@ def plot_provisioning():
 
 
 def plot_read_overhead():
-    """Native vs Kubernetes steady-state 4 KiB SCADA reads: clean Bandwidth + P99 Latency comparison."""
+    """Original Native vs Kubernetes steady-state 4 KiB SCADA reads (compact 1-col)."""
     comp = json.load(open(os.path.join(RUNS_DIR, "e1-io-extended-261123/comparison.json")))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.25))
-    modes = ["Native\n(n=31)", "Kubernetes\n(n=31)"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.48, 1.78))
+    modes = ["Native", "K8s"]
     x = np.arange(2)
 
     # Panel (a): Read Bandwidth (zero-based y-axis for honest visual parity)
     bw_med = [comp["native"]["logicalReadGBps"]["median"], comp["kubernetes"]["logicalReadGBps"]["median"]]
     bw_min = [comp["native"]["logicalReadGBps"]["minimum"], comp["kubernetes"]["logicalReadGBps"]["minimum"]]
     bw_max = [comp["native"]["logicalReadGBps"]["maximum"], comp["kubernetes"]["logicalReadGBps"]["maximum"]]
-    ax1.bar(x[0], bw_med[0], width=0.42, color=C_BLUE, alpha=0.88, edgecolor="#222222", lw=0.6)
-    ax1.bar(x[1], bw_med[1], width=0.42, color=C_ORANGE, hatch="///", alpha=0.88, edgecolor="#222222", lw=0.6)
+    ax1.bar(x[0], bw_med[0], width=0.46, color=C_BLUE, alpha=0.88, edgecolor="#222222", lw=0.6)
+    ax1.bar(x[1], bw_med[1], width=0.46, color=C_ORANGE, hatch="///", alpha=0.88, edgecolor="#222222", lw=0.6)
     ax1.errorbar(x, bw_med,
                  yerr=[[m - lo for m, lo in zip(bw_med, bw_min)], [hi - m for m, hi in zip(bw_med, bw_max)]],
-                 fmt="none", ecolor="#111111", capsize=4, lw=1.1)
+                 fmt="none", ecolor="#111111", capsize=3.2, lw=1.0)
     for i, m in enumerate(bw_med):
-        ax1.text(i, bw_max[i] + 0.06, f"{m:.3f} GB/s", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+        ax1.text(i, bw_max[i] + 0.08, f"{m:.3f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(modes)
+    ax1.set_xticklabels(modes, fontsize=7.2)
+    ax1.set_xlim(-0.56, 1.56)
     ax1.set_ylim(0, 2.55)
-    ax1.set_ylabel("Logical 4 KiB Read BW (GB/s)")
-    ax1.set_title("(a) Steady-State Read Throughput (higher is better)")
+    ax1.set_ylabel("4 KiB Read BW (GB/s)", fontsize=7.0)
+    ax1.set_title("(a) Read Throughput", fontsize=7.4, fontweight="bold")
 
-    # Panel (b): Sampled GPU-side P99 Latency Upper Bound
+    # Panel (b): GPU-side P99 Latency
     p99_med = [comp["native"]["p99MsUpperBound"]["median"], comp["kubernetes"]["p99MsUpperBound"]["median"]]
     p99_min = [comp["native"]["p99MsUpperBound"]["minimum"], comp["kubernetes"]["p99MsUpperBound"]["minimum"]]
     p99_max = [comp["native"]["p99MsUpperBound"]["maximum"], comp["kubernetes"]["p99MsUpperBound"]["maximum"]]
-    ax2.bar(x[0], p99_med[0], width=0.42, color=C_BLUE, alpha=0.88, edgecolor="#222222", lw=0.6)
-    ax2.bar(x[1], p99_med[1], width=0.42, color=C_ORANGE, hatch="///", alpha=0.88, edgecolor="#222222", lw=0.6)
+    ax2.bar(x[0], p99_med[0], width=0.46, color=C_BLUE, alpha=0.88, edgecolor="#222222", lw=0.6)
+    ax2.bar(x[1], p99_med[1], width=0.46, color=C_ORANGE, hatch="///", alpha=0.88, edgecolor="#222222", lw=0.6)
     ax2.errorbar(x, p99_med,
                  yerr=[[m - lo for m, lo in zip(p99_med, p99_min)], [hi - m for m, hi in zip(p99_med, p99_max)]],
-                 fmt="none", ecolor="#111111", capsize=4, lw=1.1)
+                 fmt="none", ecolor="#111111", capsize=3.2, lw=1.0)
     for i, m in enumerate(p99_med):
-        ax2.text(i, p99_max[i] + 0.30, f"{m:.3f} ms", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+        ax2.text(i, p99_max[i] + 0.35, f"{m:.3f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
     ax2.set_xticks(x)
-    ax2.set_xticklabels(modes)
-    ax2.set_ylim(0, 13.0)
-    ax2.set_ylabel("Sampled portal.get() P99 (ms)")
-    ax2.set_title("(b) Sampled P99 Latency Upper Bound (lower is better)")
+    ax2.set_xticklabels(modes, fontsize=7.2)
+    ax2.set_xlim(-0.56, 1.56)
+    ax2.set_ylim(0, 13.2)
+    ax2.set_ylabel("P99 Latency (ms)", fontsize=7.0)
+    ax2.set_title("(b) P99 Read Latency", fontsize=7.4, fontweight="bold")
 
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig6_e1_io")
 
 
@@ -196,7 +198,7 @@ def plot_isolation():
     mig_p99, mig_p99_err = extract("mig", "A_p99_slowdown_ratio", "A_p99_slowdown_min", "A_p99_slowdown_max")
     mps_p99, mps_p99_err = extract("mps", "A_p99_slowdown_ratio", "A_p99_slowdown_min", "A_p99_slowdown_max")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.65))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.08))
 
     ax1.axhline(100.0, color="#888888", linestyle=":", lw=0.9)
     ax1.errorbar(b_counts, mig_ret, yerr=mig_ret_err, marker="o", markersize=5, capsize=3,
@@ -211,8 +213,8 @@ def plot_isolation():
     ax1.set_xticks(b_counts)
     ax1.set_xlim(0.45, 6.55)
     ax1.set_xlabel("Tenant B Concurrent SCADA Readers")
-    ax1.set_ylabel("Tenant A Throughput Retention (%)")
-    ax1.set_ylim(72, 110)
+    ax1.set_ylabel("Throughput Retention (%)")
+    ax1.set_ylim(71, 111)
     ax1.set_title("(a) Tenant A Throughput Retention (higher is better)")
 
     ax2.axhline(1.0, color="#888888", linestyle=":", lw=0.9)
@@ -221,22 +223,22 @@ def plot_isolation():
     ax2.errorbar(b_counts, mps_p99, yerr=mps_p99_err, marker="s", markersize=5, capsize=3,
                  color=C_RED, linestyle="--", lw=1.6, label="Shared-MPS Domains")
     for b, vm, vp in zip(b_counts, mig_p99, mps_p99):
-        ax2.annotate(f"{vm:.2f}×", (b, vm), textcoords="offset points", xytext=(0, -11),
+        ax2.annotate(f"{vm:.2f}×", (b, vm), textcoords="offset points", xytext=(0, -9),
                      ha="center", va="top", fontsize=7.1, color=C_GREEN, fontweight="bold")
         ax2.annotate(f"{vp:.2f}×", (b, vp), textcoords="offset points", xytext=(0, 10 if b == 6 else 7),
                      ha="center", va="bottom", fontsize=7.1, color=C_RED, fontweight="bold")
     ax2.set_xticks(b_counts)
     ax2.set_xlim(0.45, 6.55)
     ax2.set_xlabel("Tenant B Concurrent SCADA Readers")
-    ax2.set_ylabel("P99 Latency Slowdown (vs. Alone)")
-    ax2.set_ylim(0.88, 1.50)
+    ax2.set_ylabel("P99 Latency Slowdown")
+    ax2.set_ylim(0.83, 1.50)
     ax2.set_title("(b) Tenant A P99 Latency Slowdown (lower is better)")
     # Keep the legend outside both data panels so it cannot cover annotations.
     handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.03),
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.04),
                ncol=2, frameon=True, framealpha=0.95, fontsize=7.0)
 
-    fig.tight_layout(rect=[0, 0, 1, 0.92], w_pad=1.5)
+    fig.tight_layout(rect=[0, 0, 1, 0.90], w_pad=1.5)
     save_fig(fig, "fig8_e3_isolation")
 
 
@@ -261,7 +263,7 @@ def plot_index_reuse():
     x = np.arange(len(roles))
     w = 0.48
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.65), gridspec_kw={"width_ratios": [1.15, 1.25]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.1, 2.10), gridspec_kw={"width_ratios": [1.15, 1.25]})
 
     h1 = ax1.bar(x, const, width=w, color=C_RED, hatch="\\\\\\", edgecolor="#222222", lw=0.5, label="DiskANN Build")
     b1 = np.array(const)
@@ -275,13 +277,13 @@ def plot_index_reuse():
 
     for i, tot in enumerate(totals):
         ax1.text(i, b4[i] + other[i] + 8, f"{tot:.2f} s", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
-    ax1.annotate("≈134× lower\ncompleted work", xy=(2.0, 26), xytext=(2.0, 145), ha="center",
+    ax1.annotate("≈134× lower\ncompleted work", xy=(2.0, 28), xytext=(2.0, 160), ha="center",
                  fontsize=7.3, fontweight="bold", color=C_GREEN,
                  arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.2))
     ax1.set_xticks(x)
     ax1.set_xticklabels([r[0] for r in roles], fontsize=7.2)
     ax1.set_xlim(-0.5, 2.55)
-    ax1.set_ylim(0, 385)
+    ax1.set_ylim(0, 400)
     ax1.set_ylabel("Median Phase Duration (s)")
     ax1.set_title("(a) Full Scale (Construction Dominates)")
 
@@ -300,7 +302,7 @@ def plot_index_reuse():
     ax2.set_xticks(x)
     ax2.set_xticklabels([r[0] for r in roles], fontsize=7.2)
     ax2.set_xlim(-0.5, 2.55)
-    ax2.set_ylim(0, 6.9)
+    ax2.set_ylim(0, 7.2)
     ax2.set_ylabel("Non-Construction Time (s)")
     ax2.set_title("(b) Zoomed Non-Construction Phases")
 
@@ -308,7 +310,7 @@ def plot_index_reuse():
                ["DiskANN Build", "SCADA Open/Cache", "Write Index to SCADA", "Query Batch (256q)", "Other Process"],
                loc="upper center", bbox_to_anchor=(0.5, 1.04), ncol=5, frameon=True, framealpha=0.95, fontsize=6.7)
 
-    fig.tight_layout(rect=[0, 0, 1, 0.92], w_pad=1.3)
+    fig.tight_layout(rect=[0, 0, 1, 0.90], w_pad=1.3)
     save_fig(fig, "fig9_e4_reuse")
 
 
