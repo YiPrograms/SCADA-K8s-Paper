@@ -139,61 +139,41 @@ def plot_read_overhead():
 
 
 def plot_scheduling_results():
-    """Allocation Validity (16 layouts) & Fixed 32-Client BW/Hops (2-col)."""
-    p1 = json.load(open(os.path.join(RUNS_DIR, "e2-phase1-validity-20261124-16layouts/summary.json")))
-    p1_map = {r["policy"]: r for r in p1}
+    """32-Client Aggregate Bandwidth & Route Hops comparison (compact 1-col)."""
     hops = json.load(open(os.path.join(RUNS_DIR, "e2-socket-numa/aggregate-hops.json")))
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.1, 2.25),
-                                        gridspec_kw={"width_ratios": [1.35, 1.0, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.48, 1.95))
 
-    pols = ["Independent\n(No Pair)", "Compat-Only\nDRA", "Ours\n(Locality)"]
-    rates = [p1_map["independent"]["invalidPairRate"] * 100.0,
-             p1_map["unprioritized"]["invalidPairRate"] * 100.0,
-             p1_map["ordered"]["invalidPairRate"] * 100.0]
-    counts = [p1_map["independent"]["invalidPairs"],
-              p1_map["unprioritized"]["invalidPairs"],
-              p1_map["ordered"]["invalidPairs"]]
-    x1 = np.arange(3)
-    hatches1 = ["///", "...", ""]
-    cols1 = [C_RED, C_BLUE, C_GREEN]
-    for i in range(3):
-        ax1.bar(x1[i], rates[i], width=0.50, color=cols1[i], hatch=hatches1[i], edgecolor="#222222", lw=0.6)
-        ax1.text(x1[i], rates[i] + 2.5, f"{rates[i]:.1f}%\n({counts[i]}/512)", ha="center", va="bottom", fontsize=7.1, fontweight="bold")
-    ax1.set_xticks(x1)
-    ax1.set_xticklabels(pols, fontsize=7.2)
-    ax1.set_ylim(0, 68)
-    ax1.set_ylabel("Invalid Pair Rate (%)")
-    ax1.set_title("(a) Validity: 16 Layouts (n=512)")
-
+    x = np.arange(2)
     bw_vals = [hops["referenceBandwidthGBps"]["unprioritized"], hops["referenceBandwidthGBps"]["ordered"]]
-    x2 = np.arange(2)
-    ax2.bar(x2[0], bw_vals[0], width=0.46, color=C_BLUE, hatch="...", edgecolor="#222222", lw=0.6)
-    ax2.bar(x2[1], bw_vals[1], width=0.46, color=C_GREEN, edgecolor="#222222", lw=0.6)
+    ax1.bar(x[0], bw_vals[0], width=0.46, color=C_BLUE, hatch="...", edgecolor="#222222", lw=0.6)
+    ax1.bar(x[1], bw_vals[1], width=0.46, color=C_GREEN, edgecolor="#222222", lw=0.6)
     for i, v in enumerate(bw_vals):
-        ax2.text(i, v + 5, f"{v:.0f} GB/s", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
-    ax2.annotate("+92%", xy=(0.74, 190), xytext=(0.18, 152), ha="center", fontsize=7.6, fontweight="bold", color=C_GREEN,
-                 arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.2))
-    ax2.set_xticks(x2)
-    ax2.set_xticklabels(["Compat-Only", "Ours"], fontsize=7.3)
-    ax2.set_ylim(0, 232)
-    ax2.set_ylabel("Aggregate BW (GB/s)")
-    ax2.set_title("(b) Aggregate BW (32 Clients)")
+        ax1.text(i, v + 5, f"{v:.0f} GB/s", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
+    ax1.annotate("+92%", xy=(0.72, 188), xytext=(0.14, 150), ha="center", fontsize=7.1, fontweight="bold", color=C_GREEN,
+                 arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.15))
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(["Compat-Only", "Ours"], fontsize=6.9)
+    ax1.set_xlim(-0.56, 1.56)
+    ax1.set_ylim(0, 232)
+    ax1.set_ylabel("Aggregate BW (GB/s)", fontsize=7.1)
+    ax1.set_title("(a) Aggregate BW", fontsize=7.5, fontweight="bold")
 
     hop_vals = [hops["policies"]["unprioritized"]["totalHops"], hops["policies"]["ordered"]["totalHops"]]
-    ax3.bar(x2[0], hop_vals[0], width=0.46, color=C_BLUE, hatch="...", edgecolor="#222222", lw=0.6)
-    ax3.bar(x2[1], hop_vals[1], width=0.46, color=C_GREEN, edgecolor="#222222", lw=0.6)
+    ax2.bar(x[0], hop_vals[0], width=0.46, color=C_BLUE, hatch="...", edgecolor="#222222", lw=0.6)
+    ax2.bar(x[1], hop_vals[1], width=0.46, color=C_GREEN, edgecolor="#222222", lw=0.6)
     for i, v in enumerate(hop_vals):
-        ax3.text(i, v + 4, f"{v} hops", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
-    ax3.annotate("−60%", xy=(0.95, 86), xytext=(0.55, 134), ha="center", fontsize=7.6, fontweight="bold", color=C_GREEN,
+        ax2.text(i, v + 4, f"{v} hops", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
+    ax2.annotate("−60%", xy=(0.95, 88), xytext=(0.64, 136), ha="center", fontsize=7.1, fontweight="bold", color=C_GREEN,
                  arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.1))
-    ax3.set_xticks(x2)
-    ax3.set_xticklabels(["Compat-Only", "Ours"], fontsize=7.3)
-    ax3.set_ylim(0, 195)
-    ax3.set_ylabel("Aggregate Route Hops")
-    ax3.set_title("(c) Route Hops (32 Clients)")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(["Compat-Only", "Ours"], fontsize=6.9)
+    ax2.set_xlim(-0.56, 1.56)
+    ax2.set_ylim(0, 195)
+    ax2.set_ylabel("Aggregate Route Hops", fontsize=7.1)
+    ax2.set_title("(b) Route Hops", fontsize=7.5, fontweight="bold")
 
-    fig.tight_layout(w_pad=1.25)
+    fig.tight_layout(w_pad=1.0)
     save_fig(fig, "fig7_e2_results")
 
 
@@ -243,14 +223,14 @@ def plot_isolation():
     for b, vm, vp in zip(b_counts, mig_p99, mps_p99):
         ax2.annotate(f"{vm:.2f}×", (b, vm), textcoords="offset points", xytext=(0, -11),
                      ha="center", va="top", fontsize=7.1, color=C_GREEN, fontweight="bold")
-        ax2.annotate(f"{vp:.2f}×", (b, vp), textcoords="offset points", xytext=(0, 7),
+        ax2.annotate(f"{vp:.2f}×", (b, vp), textcoords="offset points", xytext=(0, 10 if b == 6 else 7),
                      ha="center", va="bottom", fontsize=7.1, color=C_RED, fontweight="bold")
     ax2.set_xticks(b_counts)
     ax2.set_xlim(0.45, 6.55)
     ax2.set_xlabel("Tenant B Concurrent SCADA Readers")
-    ax2.set_ylabel("Tenant A P99 Slowdown (T2 / T1)")
+    ax2.set_ylabel("P99 Latency Slowdown (vs. Alone)")
     ax2.set_ylim(0.88, 1.50)
-    ax2.set_title("(b) Tenant A P99 Slowdown (lower is better)")
+    ax2.set_title("(b) Tenant A P99 Latency Slowdown (lower is better)")
     # Keep the legend outside both data panels so it cannot cover annotations.
     handles, labels = ax1.get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.03),
