@@ -1,80 +1,195 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" type="device">
   <diagram id="page1" name="Named-Slabs-and-Accounting">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="990" pageHeight="320" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="344" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="&lt;b style=&quot;font-size:11px&quot;&gt;(a) Temporary Swap Slab vs. Named Slab Lifecycle  (* = Our Extension)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="12" y="8" width="966" height="174" as="geometry" />
+        <mxCell id="2" value="&lt;b style=&quot;font-size:11px;color:#1e293b&quot;&gt;(a) Named Slab Lifecycle&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="6" width="1016" height="186" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="&lt;b style=&quot;font-size:11px&quot;&gt;Temporary Slab&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Original SCADA&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="28" y="36" width="148" height="48" as="geometry" />
+        <mxCell id="3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfcfd;strokeColor=#cbd5e1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="25" y="28" width="234" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="&lt;b style=&quot;font-size:11px&quot;&gt;1. Client Starts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Allocate temporary space&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="208" y="36" width="224" height="48" as="geometry" />
+        <mxCell id="4" value="&lt;b style=&quot;font-size:10px;color:#1e293b&quot;&gt;1. Writer Creates&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2f6;strokeColor=#64748b;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="25" y="28" width="234" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="5" value="&lt;b style=&quot;font-size:11px&quot;&gt;2. Client Exits&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Space freed immediately&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="464" y="36" width="224" height="48" as="geometry" />
+        <mxCell id="5" value="&lt;b style=&quot;font-size:10px&quot;&gt;Pod A (Writer)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;20G Temp&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="41" y="60" width="202" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="6" value="&lt;b style=&quot;font-size:11px&quot;&gt;3. Next Pod&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Must rebuild data&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="720" y="36" width="240" height="48" as="geometry" />
+        <mxCell id="6" value="&lt;b style=&quot;font-size:9px&quot;&gt;Named Slab (30G)&lt;/b&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55" y="128" width="174" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="10" value="&lt;b style=&quot;font-size:11px&quot;&gt;Named Slab*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Our Framework&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="28" y="108" width="148" height="56" as="geometry" />
+        <mxCell id="8" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfcfd;strokeColor=#cbd5e1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="277" y="28" width="234" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="11" value="&lt;b style=&quot;font-size:11px&quot;&gt;1. Writer Pod&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Create, write &amp;amp; sync&lt;br&gt;slab (static PV/PVC)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="208" y="108" width="166" height="56" as="geometry" />
+        <mxCell id="9" value="&lt;b style=&quot;font-size:10px;color:#1e293b&quot;&gt;2. Writer Exits&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2f6;strokeColor=#64748b;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="277" y="28" width="234" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="12" value="&lt;b style=&quot;font-size:11px&quot;&gt;2. Writer Exits&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Temp space freed;&lt;br&gt;slab kept on domain&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="402" y="108" width="166" height="56" as="geometry" />
+        <mxCell id="10" value="&lt;b style=&quot;font-size:10px;color:#475569&quot;&gt;Pod A Exited&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;20G Temp Freed&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="293" y="60" width="202" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="13" value="&lt;b style=&quot;font-size:11px&quot;&gt;3. Reader Pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Reopen shared slab&lt;br&gt;concurrently via PVC&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="596" y="108" width="166" height="56" as="geometry" />
+        <mxCell id="11" value="&lt;b style=&quot;font-size:9px&quot;&gt;Named Slab (30G)&lt;/b&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="307" y="128" width="174" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="14" value="&lt;b style=&quot;font-size:11px&quot;&gt;4. Delete PVC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Reclaim slab &amp;amp;&lt;br&gt;restore domain space&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="790" y="108" width="170" height="56" as="geometry" />
+        <mxCell id="12" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfcfd;strokeColor=#cbd5e1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="529" y="28" width="234" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="19" value="&lt;b style=&quot;font-size:11px&quot;&gt;(b) SwapDomain Capacity Accounting Example (100 GiB Usable Capacity)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="12" y="196" width="966" height="116" as="geometry" />
+        <mxCell id="13" value="&lt;b style=&quot;font-size:10px;color:#1e293b&quot;&gt;3. Concurrent Readers&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2f6;strokeColor=#64748b;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="529" y="28" width="234" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="20" value="&lt;b style=&quot;font-size:10px&quot;&gt;Named Slabs (30 GiB)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Charged once (shared by all Readers)&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="40" y="224" width="270" height="48" as="geometry" />
+        <mxCell id="14" value="&lt;b style=&quot;font-size:9px&quot;&gt;Pod B&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;20G Temp&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="539" y="60" width="102" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="21" value="&lt;b style=&quot;font-size:10px&quot;&gt;Pod A Temp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;20 GiB DRA claim&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="310" y="224" width="180" height="48" as="geometry" />
+        <mxCell id="15" value="&lt;b style=&quot;font-size:9px;color:#831843&quot;&gt;Pod C&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#9d174d&quot;&gt;15G Temp&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#be185d;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="651" y="60" width="102" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="22" value="&lt;b style=&quot;font-size:10px&quot;&gt;Pod B Temp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;15 GiB DRA claim&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="490" y="224" width="135" height="48" as="geometry" />
+        <mxCell id="16" value="&lt;b style=&quot;font-size:9px&quot;&gt;Named Slab (30G)&lt;/b&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="559" y="128" width="174" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="23" value="&lt;b style=&quot;font-size:10px&quot;&gt;Free Capacity (35 GiB)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Available for new DRA claims&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="625" y="224" width="325" height="48" as="geometry" />
+        <mxCell id="19" value="&lt;b style=&quot;font-size:8px;color:#9a5400&quot;&gt;RO via PVC&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="597" y="103" width="98" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#555555;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="3" target="4">
+        <mxCell id="20" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfcfd;strokeColor=#cbd5e1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="781" y="28" width="234" height="154" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="&lt;b style=&quot;font-size:10px;color:#1e293b&quot;&gt;4. Named Slab Deleted&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2f6;strokeColor=#64748b;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="781" y="28" width="234" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="&lt;b style=&quot;font-size:10px&quot;&gt;Delete PVC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;CSI DeleteVolume&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="797" y="60" width="202" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="&lt;b style=&quot;font-size:9px;color:#475569&quot;&gt;Named Slab (Freed)&lt;/b&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="811" y="128" width="174" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="&lt;b style=&quot;font-size:11px;color:#1e293b&quot;&gt;(b) SwapDomain Capacity Accounting (100 GiB Usable)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="214" width="1016" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="33" value="&lt;b style=&quot;font-size:8px;color:#7c3f00&quot;&gt;Named&lt;br&gt;Slab&lt;br&gt;30G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="32.0" y="242" width="66" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="&lt;b style=&quot;font-size:9px;color:#1e3a5f&quot;&gt;A&lt;br&gt;20G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="98.0" y="242" width="44" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="35" value="&lt;b style=&quot;font-size:9px;color:#475569&quot;&gt;Free&lt;br&gt;50G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="142.0" y="242" width="110" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="37" value="&lt;b style=&quot;font-size:9px;color:#334155&quot;&gt;DRA Pool: 70G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="62.0" y="304" width="226.0" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="38" value="&lt;b style=&quot;font-size:8px;color:#7c3f00&quot;&gt;Named&lt;br&gt;Slab&lt;br&gt;30G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="284.0" y="242" width="66" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="39" value="&lt;b style=&quot;font-size:9px;color:#475569&quot;&gt;Free&lt;br&gt;70G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="350.0" y="242" width="154" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="41" value="&lt;b style=&quot;font-size:9px;color:#334155&quot;&gt;DRA Pool: 70G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="314.0" y="304" width="226.0" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="42" value="&lt;b style=&quot;font-size:8px;color:#7c3f00&quot;&gt;Named&lt;br&gt;Slab&lt;br&gt;30G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="536.0" y="242" width="66" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="43" value="&lt;b style=&quot;font-size:9px;color:#1b4d27&quot;&gt;B&lt;br&gt;20G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="602.0" y="242" width="44" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="44" value="&lt;b style=&quot;font-size:8px;color:#831843&quot;&gt;C&lt;br&gt;15G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#be185d;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="646.0" y="242" width="33" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="45" value="&lt;b style=&quot;font-size:9px;color:#475569&quot;&gt;Free&lt;br&gt;35G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="679.0" y="242" width="77" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="47" value="&lt;b style=&quot;font-size:9px;color:#334155&quot;&gt;DRA Pool: 70G (35G Used)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="566.0" y="304" width="226.0" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="48" value="&lt;b style=&quot;font-size:10px;color:#334155&quot;&gt;Free: 100 GiB&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="788.0" y="242" width="220" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="50" value="&lt;b style=&quot;font-size:9px;color:#334155&quot;&gt;DRA Pool: 100G&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="752.0" y="304" width="292.0" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Create &amp; Sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.2;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="5" target="6">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#555555;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="5">
+        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="14" target="16">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=1.2;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="5" target="6">
+        <mxCell id="18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#be185d;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="15" target="16">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#444444;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="10" target="11">
+        <mxCell id="24" value="Free" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.2;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="22" target="23">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#444444;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="11" target="12">
+        <mxCell id="25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=classic;startArrow=none;" edge="1" parent="1" source="3" target="8">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;strokeWidth=1.35;endArrow=classic;startArrow=none;" edge="1" parent="1" source="12" target="13">
+        <mxCell id="26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=classic;startArrow=none;" edge="1" parent="1" source="8" target="12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="13" target="14">
+        <mxCell id="27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=classic;startArrow=none;" edge="1" parent="1" source="12" target="20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="24" value="Advertised to DRA: 70 GiB (Usable minus Named Slabs)  |  DRA tracks active temp claims (35 GiB)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.15;endArrow=classic;startArrow=classic;" edge="1" parent="1">
+        <mxCell id="28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="310" y="294" as="sourcePoint" />
-            <mxPoint x="950" y="294" as="targetPoint" />
+            <mxPoint x="142.0" y="182" as="sourcePoint" />
+            <mxPoint x="142.0" y="214" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="394.0" y="182" as="sourcePoint" />
+            <mxPoint x="394.0" y="214" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="646.0" y="182" as="sourcePoint" />
+            <mxPoint x="646.0" y="214" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94a3b8;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="898.0" y="182" as="sourcePoint" />
+            <mxPoint x="898.0" y="214" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.05;endArrow=none;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="294" as="sourcePoint" />
+            <mxPoint x="250.0" y="294" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="100.0" y="300" />
+              <mxPoint x="250.0" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.05;endArrow=none;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="352.0" y="294" as="sourcePoint" />
+            <mxPoint x="502.0" y="294" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="352.0" y="300" />
+              <mxPoint x="502.0" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.05;endArrow=none;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="604.0" y="294" as="sourcePoint" />
+            <mxPoint x="754.0" y="294" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="604.0" y="300" />
+              <mxPoint x="754.0" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="49" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.05;endArrow=none;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790.0" y="294" as="sourcePoint" />
+            <mxPoint x="1006.0" y="294" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="790.0" y="300" />
+              <mxPoint x="1006.0" y="300" />
+            </Array>
           </mxGeometry>
         </mxCell>
       </root>

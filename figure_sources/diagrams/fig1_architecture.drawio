@@ -1,89 +1,176 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" type="device">
   <diagram id="page1" name="SCADA-for-Kubernetes-Architecture">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="440" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="566" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="&lt;b style=&quot;font-size:11px&quot;&gt;Tenant ScadaRequests*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;GPU/MIG, swap quota, shared/dedicated, Named Slab&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="335" y="8" width="350" height="36" as="geometry" />
+        <mxCell id="2" value="&lt;b style=&quot;font-size:9px;color:#1e293b&quot;&gt;* = Our Extensions&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Helvetica;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="22" y="16" width="178" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="&lt;b style=&quot;font-size:11px&quot;&gt;Kubernetes Control Plane  (* = Our Extensions)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="16" y="66" width="988" height="122" as="geometry" />
+        <mxCell id="3_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#2b6cb0;strokeWidth=0.9;opacity=75;" vertex="1" parent="1">
+          <mxGeometry x="361" y="8" width="288" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="&lt;b style=&quot;font-size:11px&quot;&gt;K8s Scheduler &amp;amp; DRA&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Joint GPU + SwapDomain allocation&lt;br&gt;(reads ResourceSlices*)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="36" y="96" width="260" height="74" as="geometry" />
+        <mxCell id="3" value="&lt;b style=&quot;font-size:11px&quot;&gt;ScadaRequest* (CRD)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;GPU / MIG, Swap Quota, Named Slab&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#2b6cb0;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.55;" vertex="1" parent="1">
+          <mxGeometry x="366" y="12" width="288" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="5" value="&lt;b style=&quot;font-size:12px&quot;&gt;SCADA Controllers*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Reconcile requests, manage SwapDomains,&lt;br&gt;build compound claims &amp;amp; static PV/PVC&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="364" y="92" width="292" height="82" as="geometry" />
+        <mxCell id="4_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2f7a3e;strokeWidth=0.9;opacity=75;" vertex="1" parent="1">
+          <mxGeometry x="775" y="8" width="220" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="6" value="&lt;b style=&quot;font-size:11px&quot;&gt;SCADA CSI*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Named Slab PV/PVC &amp;amp; reclamation&lt;br&gt;(off I/O data path)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="734" y="102" width="248" height="62" as="geometry" />
+        <mxCell id="4" value="&lt;b style=&quot;font-size:11px&quot;&gt;SwapDomain* (CRD)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Shared / Dedicated Pool&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2f7a3e;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.55;" vertex="1" parent="1">
+          <mxGeometry x="780" y="12" width="220" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="7" value="&lt;b style=&quot;font-size:11px&quot;&gt;Worker Node&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="16" y="224" width="988" height="206" as="geometry" />
+        <mxCell id="5" value="&lt;b style=&quot;font-size:11px;color:#334155&quot;&gt;Kubernetes Control Plane&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="16" y="74" width="1008" height="172" as="geometry" />
         </mxCell>
-        <mxCell id="8" value="&lt;b style=&quot;font-size:11px&quot;&gt;DRA &amp;amp; CSI Plugins*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;CDI grants + device MPS&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="36" y="256" width="244" height="58" as="geometry" />
+        <mxCell id="6" value="&lt;b style=&quot;font-size:10px&quot;&gt;K8s Scheduler &amp;amp; DRA&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Pair-First Co-Allocation*&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="98" width="186" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="9" value="&lt;b style=&quot;font-size:11px&quot;&gt;Shared MPS / MIG&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Cross-claim GPU sharing&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="36" y="348" width="244" height="62" as="geometry" />
+        <mxCell id="7" value="&lt;b style=&quot;font-size:10px&quot;&gt;ScadaRequest Controller*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Claims, Slabs &amp;amp; On-Demand&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2f7a3e;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.7;" vertex="1" parent="1">
+          <mxGeometry x="398" y="96" width="224" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="10" value="&lt;b style=&quot;font-size:12px&quot;&gt;Application Pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;CUDA client &amp;amp; portal cache&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="352" y="252" width="276" height="66" as="geometry" />
+        <mxCell id="8" value="&lt;b style=&quot;font-size:10px&quot;&gt;SwapDomain Controller*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Server Lifecycle &amp;amp; DRA Capacity&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2f7a3e;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.7;" vertex="1" parent="1">
+          <mxGeometry x="774" y="96" width="232" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="11" value="&lt;b style=&quot;font-size:12px&quot;&gt;SCADA Server Pod&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;SwapDomain + Slab registry*&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="704" y="252" width="280" height="66" as="geometry" />
+        <mxCell id="9" value="&lt;b style=&quot;font-size:10px;color:#1e293b&quot;&gt;PV / PVC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Named Slab&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="296" y="182" width="138" height="52" as="geometry" />
         </mxCell>
-        <mxCell id="12" value="&lt;b style=&quot;font-size:12px&quot;&gt;NVIDIA GPU&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Portal &amp;amp; IPC queues&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="352" y="348" width="276" height="62" as="geometry" />
+        <mxCell id="10" value="&lt;b style=&quot;font-size:10px&quot;&gt;SCADA CSI*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Volume Controller&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#c26d00;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.65;" vertex="1" parent="1">
+          <mxGeometry x="522" y="182" width="152" height="52" as="geometry" />
         </mxCell>
-        <mxCell id="13" value="&lt;b style=&quot;font-size:12px&quot;&gt;NVMe SSDs (unvme)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#333333&quot;&gt;Exclusive whole-SSD pool&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="704" y="348" width="280" height="62" as="geometry" />
+        <mxCell id="17" value="&lt;b style=&quot;font-size:11px;color:#334155&quot;&gt;Worker Node&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontFamily=Helvetica;align=left;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="16" y="282" width="1008" height="278" as="geometry" />
         </mxCell>
-        <mxCell id="14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#444444;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="2" target="5">
+        <mxCell id="18" value="&lt;b style=&quot;font-size:10px;color:#5b3a82&quot;&gt;Node Agents*&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#faf7fc;strokeColor=#9673a6;fontFamily=Helvetica;align=center;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="26" y="306" width="186" height="242" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="&lt;b style=&quot;font-size:9px&quot;&gt;SCADA Node Plugin*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:7px;color:#333333&quot;&gt;DRA &amp;amp; CSI Node Server&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#6b46c1;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.55;" vertex="1" parent="1">
+          <mxGeometry x="36" y="334" width="166" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="&lt;b style=&quot;font-size:9px&quot;&gt;NVIDIA DRA Ext.*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:7px;color:#333333&quot;&gt;Device-Scoped MPS&lt;br&gt;(GPU / MIG)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#6b46c1;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.55;" vertex="1" parent="1">
+          <mxGeometry x="36" y="434" width="166" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="&lt;b style=&quot;font-size:10px;color:#1f5a2c&quot;&gt;SwapDomain&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2fbf4;strokeColor=#2f7a3e;fontFamily=Helvetica;align=right;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="582" y="306" width="430" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="22_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=0.9;opacity=75;" vertex="1" parent="1">
+          <mxGeometry x="307" y="326" width="178" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="&lt;b style=&quot;font-size:10px&quot;&gt;Tenant App Pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;SCADA Client Library&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="312" y="330" width="178" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="&lt;b style=&quot;font-size:10px&quot;&gt;SCADA Server Pod&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Server + Slab Registry*&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2f7a3e;fontFamily=Helvetica;align=center;verticalAlign=middle;strokeWidth=1.7;" vertex="1" parent="1">
+          <mxGeometry x="596" y="330" width="188" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="&lt;b style=&quot;font-size:8px;color:#92400e&quot;&gt;Co-Location via Cross-Claim MPS*&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;fontFamily=Helvetica;align=center;verticalAlign=top;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="412" width="494" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="&lt;b style=&quot;font-size:10px&quot;&gt;Application GPU&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Portal Cache&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="312" y="436" width="178" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="&lt;b style=&quot;font-size:11px&quot;&gt;Server GPU&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;Worker Kernels&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="596" y="436" width="188" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="886" y="422" width="116" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="&lt;b style=&quot;font-size:10px&quot;&gt;NVMe SSDs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#333333&quot;&gt;unvme Pool&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;size=10;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="876" y="430" width="116" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="① Submit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.35;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="3" target="7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="15" value="Claims" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#444444;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="5" target="4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="16" value="PV / PVC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;strokeWidth=1.15;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="5" target="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="17" value="NodePrepare" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.25;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="18" value="Server Lifecycle" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#444444;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="5" target="11">
+        <mxCell id="12" value="② On-Demand" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="7" target="4">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="560" y="206" />
-              <mxPoint x="800" y="206" />
+              <mxPoint x="684" y="114" />
+              <mxPoint x="684" y="32" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="19" value="CSI Auth Grant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;strokeWidth=1.15;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="6" target="11">
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.3;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="8">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="20" value="CDI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="8" target="10">
+        <mxCell id="14" value="④ Compound Claim&#10;(App GPU + SwapDomain)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.35;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="7" target="6">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="8" target="9">
+        <mxCell id="15" value="Create / Bind" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.25;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="7" target="9">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d6b656;strokeWidth=1.2;endArrow=classic;startArrow=none;" edge="1" parent="1" source="9" target="12">
+        <mxCell id="16" value="On Delete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c26d00;strokeWidth=1.2;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="9" target="10">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="23" value="GPU IPC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2.1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="10" target="11">
+        <mxCell id="24" value="Control&#10;(Unix Socket)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.15;endArrow=classic;startArrow=classic;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="22" target="23">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2.1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="10" target="12">
+        <mxCell id="30" value="⑤ NodePrepare" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.3;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="6" target="19">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="25" value="PCIe DMA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2.1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="12" target="13">
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="9" target="22">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2.1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="11" target="13">
+        <mxCell id="32_dot" value="" style="ellipse;fillColor=#2b6cb0;strokeColor=#2b6cb0;" vertex="1" parent="1">
+          <mxGeometry x="362.4" y="266.4" width="5.2" height="5.2" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="Named Slab RO Grant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" target="23">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="269" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="610" y="269" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="Reclaim Slab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c26d00;strokeWidth=1.2;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="10" target="23">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="③ Provision Domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2f7a3e;strokeWidth=1.3;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="8" target="23">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="269" />
+              <mxPoint x="756" y="269" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" value="⑥ CDI (SCADA)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="19" target="22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="36" value="⑥ CDI&#10;(GPU/MIG)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.2;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="20" target="22">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="232" y="444" />
+              <mxPoint x="232" y="372" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="⑥ MPS&#10;Daemon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6b46c1;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="20" target="25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="38" value="unvme" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9a5400;strokeWidth=1.1;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" source="23" target="29">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="357" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b91c1c;strokeWidth=2.4;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="22" target="26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b91c1c;strokeWidth=2.4;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="23" target="27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="41" value="CUDA IPC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b91c1c;strokeWidth=2.5;endArrow=classic;startArrow=classic;labelBackgroundColor=none;" edge="1" parent="1" source="26" target="27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="42" value="NVMe Cmds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b91c1c;strokeWidth=2.4;endArrow=classic;startArrow=none;labelBackgroundColor=none;" edge="1" parent="1" source="27" target="29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43" value="PCIe DMA (Direct Page Transfer)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b91c1c;strokeWidth=2.6;endArrow=classic;startArrow=classic;labelBackgroundColor=none;" edge="1" parent="1" source="26" target="29">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="402" y="536" />
+              <mxPoint x="934" y="536" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

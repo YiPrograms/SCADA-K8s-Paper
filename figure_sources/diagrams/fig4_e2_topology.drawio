@@ -410,13 +410,13 @@
         <mxCell id="297" value="&lt;span style=&quot;font-size:9px&quot;&gt;Chips = GPUs (G0–G7); Cylinders = SwapDomains/SSDs (D0–D15).   Matching color &amp;amp; arrows = GPU–SwapDomain data paths.&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="8" y="828" width="1064" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="6" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;" edge="1" parent="1">
+        <mxCell id="6" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="142" y="166" as="sourcePoint" />
             <mxPoint x="142" y="197" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="7" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;" edge="1" parent="1">
+        <mxCell id="7" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="142" y="231" as="sourcePoint" />
             <mxPoint x="142" y="262" as="targetPoint" />
@@ -494,13 +494,13 @@
             <mxPoint x="244.0" y="366" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="39" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;" edge="1" parent="1">
+        <mxCell id="39" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="166" as="sourcePoint" />
             <mxPoint x="398" y="197" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="40" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;" edge="1" parent="1">
+        <mxCell id="40" value="25 GB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#999999;strokeWidth=1.0;endArrow=none;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="231" as="sourcePoint" />
             <mxPoint x="398" y="262" as="targetPoint" />

@@ -42,6 +42,18 @@ PALETTE = {
     "p5": ("#fce7f3", "#be185d"),  # Pink
     "p6": ("#dcfce7", "#15803d"),  # Green
     "p7": ("#fef9c3", "#a16207"),  # Amber
+    # Subtle containers & semantic accents for Fig. 1 and Fig. 3
+    "slate_bg":   ("#f8fafc", "#94a3b8"),
+    "stage_hdr":  ("#eef2f6", "#64748b"),
+    "purple_bg":  ("#faf7fc", "#9673a6"),
+    "data_bg":    ("#fffafa", "#d9a3a0"),
+    "amber_bg":   ("#fffbeb", "#d97706"),
+    "domain_bg":  ("#f2fbf4", "#2f7a3e"),
+    "ext_blue":   ("#dae8fc", "#2b6cb0"),
+    "ext_green":  ("#d5e8d4", "#2f7a3e"),
+    "ext_orange": ("#ffe6cc", "#c26d00"),
+    "ext_purple": ("#e1d5e7", "#6b46c1"),
+    "card_bg":    ("#fbfcfd", "#cbd5e1"),
 }
 
 
@@ -117,13 +129,18 @@ class DrawioDiagram:
     def add_box(self, x, y, w, h, title="", subtitle="", color="white",
                 dashed=False, title_size=8.2, sub_size=6.3, title_bold=True,
                 rounded=True, align="center", valign="middle", lw=0.95, zorder=2,
-                icon=None, text_x_offset=0.0):
+                icon=None, text_x_offset=0.0, stacked=False, text_color=None,
+                sub_color=None, pad_x=10.0, pad_y=8.0, rounding=6.0,
+                borderless=False, emit_lw=False):
         bid = self.next_id()
         self.boxes.append(dict(
             id=bid, x=x, y=y, w=w, h=h, title=title, subtitle=subtitle,
             color=color, dashed=dashed, title_size=title_size, sub_size=sub_size,
             title_bold=title_bold, rounded=rounded, align=align, valign=valign,
-            lw=lw, zorder=zorder, icon=icon, text_x_offset=text_x_offset
+            lw=0.0 if borderless else lw, zorder=zorder, icon=icon,
+            text_x_offset=text_x_offset, stacked=stacked, text_color=text_color,
+            sub_color=sub_color, pad_x=pad_x, pad_y=pad_y, rounding=rounding,
+            borderless=borderless, emit_lw=emit_lw
         ))
         return bid
 
@@ -132,12 +149,16 @@ class DrawioDiagram:
 
     def add_edge(self, points, source=None, target=None, color="#333333", dashed=False,
                  label="", label_pos=None, lw=1.15, arrow_end=True, arrow_start=False,
-                 fontsize=6.4, zorder=5):
+                 fontsize=6.4, zorder=5, label_color=None, label_bold=False, label_bg=False,
+                 split_at_label=False, label_half_w=0.0, label_half_h=0.0, start_dot=False):
         eid = self.next_id()
         self.edges.append(dict(
             id=eid, points=points, source=source, target=target, color=color, dashed=dashed,
             label=label, label_pos=label_pos, lw=lw, arrow_end=arrow_end,
-            arrow_start=arrow_start, fontsize=fontsize, zorder=zorder
+            arrow_start=arrow_start, fontsize=fontsize, zorder=zorder,
+            label_color=label_color, label_bold=label_bold, label_bg=label_bg,
+            split_at_label=split_at_label, label_half_w=label_half_w,
+            label_half_h=label_half_h, start_dot=start_dot
         ))
         return eid
 
@@ -145,15 +166,18 @@ class DrawioDiagram:
         t_px = int(round(b["title_size"] * 1.45))
         s_px = int(round(b["sub_size"] * 1.45))
         parts = []
+        t_col = b.get("text_color")
+        s_col = b.get("sub_color") or "#333333"
         if b["title"]:
             t_esc = html.escape(b["title"]).replace("\n", "<br>")
+            c_css = f";color:{t_col}" if t_col else ""
             if b["title_bold"]:
-                parts.append(f'<b style="font-size:{t_px}px">{t_esc}</b>')
+                parts.append(f'<b style="font-size:{t_px}px{c_css}">{t_esc}</b>')
             else:
-                parts.append(f'<span style="font-size:{t_px}px">{t_esc}</span>')
+                parts.append(f'<span style="font-size:{t_px}px{c_css}">{t_esc}</span>')
         if b["subtitle"]:
             s_esc = html.escape(b["subtitle"]).replace("\n", "<br>")
-            parts.append(f'<font style="font-size:{s_px}px;color:#333333">{s_esc}</font>')
+            parts.append(f'<font style="font-size:{s_px}px;color:{s_col}">{s_esc}</font>')
         return "<br>".join(parts)
 
     def to_drawio_xml(self):
@@ -172,14 +196,29 @@ class DrawioDiagram:
 
         for b in self.boxes:
             fill, stroke = PALETTE[b["color"]]
+            if b.get("stacked"):
+                bg_id = f"{b['id']}_bg"
+                bg_style = (
+                    f"rounded={'1' if b['rounded'] else '0'};whiteSpace=wrap;html=1;"
+                    f"fillColor={fill};strokeColor={stroke};strokeWidth=0.9;opacity=75;"
+                )
+                bg_cell = ET.SubElement(root, "mxCell", id=bg_id, value="", style=bg_style, vertex="1", parent="1")
+                ET.SubElement(
+                    bg_cell, "mxGeometry", x=str(b["x"] - 5), y=str(b["y"] - 4),
+                    width=str(b["w"]), height=str(b["h"]), **{"as": "geometry"}
+                )
+            xml_fill = "none" if b.get("borderless") else fill
+            xml_stroke = "none" if b.get("borderless") else stroke
             style_parts = [
                 f"rounded={'1' if b['rounded'] else '0'}",
                 "whiteSpace=wrap", "html=1",
-                f"fillColor={fill}", f"strokeColor={stroke}",
+                f"fillColor={xml_fill}", f"strokeColor={xml_stroke}",
                 "fontFamily=Helvetica",
                 f"align={b['align']}",
                 f"verticalAlign={b['valign']}",
             ]
+            if b.get("emit_lw"):
+                style_parts.append(f"strokeWidth={b['lw']}")
             if b["icon"] in ("ssd", "cylinder_box"):
                 style_parts.insert(0, "shape=cylinder3;boundedLbl=1;size=10")
             elif b["icon"] == "diamond":
@@ -206,6 +245,19 @@ class DrawioDiagram:
             ]
             if e["dashed"]:
                 style_parts.append("dashed=1")
+            if e["label"] and not e.get("label_bg", False):
+                style_parts.append("labelBackgroundColor=none")
+            if e.get("start_dot"):
+                dot_cell = ET.SubElement(
+                    root, "mxCell", id=f"{e['id']}_dot", value="",
+                    style=f"ellipse;fillColor={e['color']};strokeColor={e['color']};",
+                    vertex="1", parent="1"
+                )
+                ET.SubElement(
+                    dot_cell, "mxGeometry",
+                    x=str(e["points"][0][0] - 2.6), y=str(e["points"][0][1] - 2.6),
+                    width="5.2", height="5.2", **{"as": "geometry"}
+                )
             attribs = dict(id=e["id"], value=e["label"], style=";".join(style_parts) + ";",
                            edge="1", parent="1")
             if e["source"] is not None:
@@ -252,15 +304,15 @@ class DrawioDiagram:
                 body_y = b["y"] + ry
                 body_h = b["h"] - 2 * ry
                 bot_e = Ellipse((cx_b, body_y + body_h), b["w"], ry * 2,
-                                facecolor=fill, edgecolor=stroke, lw=b["lw"], zorder=b["zorder"])
+                                facecolor=fill, edgecolor=stroke, lw=b["lw"], linestyle=ls, zorder=b["zorder"])
                 rect_b = Rectangle((b["x"], body_y), b["w"], body_h,
                                    facecolor=fill, edgecolor="none", zorder=b["zorder"] + 0.05)
                 ax.add_patch(bot_e)
                 ax.add_patch(rect_b)
-                ax.plot([b["x"], b["x"]], [body_y, body_y + body_h], color=stroke, lw=b["lw"], zorder=b["zorder"] + 0.1)
-                ax.plot([b["x"] + b["w"], b["x"] + b["w"]], [body_y, body_y + body_h], color=stroke, lw=b["lw"], zorder=b["zorder"] + 0.1)
+                ax.plot([b["x"], b["x"]], [body_y, body_y + body_h], color=stroke, lw=b["lw"], linestyle=ls, zorder=b["zorder"] + 0.1)
+                ax.plot([b["x"] + b["w"], b["x"] + b["w"]], [body_y, body_y + body_h], color=stroke, lw=b["lw"], linestyle=ls, zorder=b["zorder"] + 0.1)
                 top_e = Ellipse((cx_b, body_y), b["w"], ry * 2,
-                                facecolor="#ffffff", edgecolor=stroke, lw=b["lw"], zorder=b["zorder"] + 0.15)
+                                facecolor="#ffffff", edgecolor=stroke, lw=b["lw"], linestyle=ls, zorder=b["zorder"] + 0.15)
                 # Tinted top cap (blend fill gently)
                 top_e.set_facecolor(fill)
                 ax.add_patch(top_e)
@@ -290,26 +342,37 @@ class DrawioDiagram:
                 )
                 ax.add_patch(patch)
             elif b["rounded"]:
+                if b.get("stacked"):
+                    bg_patch = FancyBboxPatch(
+                        (b["x"] - 5.0, b["y"] - 4.0), b["w"], b["h"],
+                        boxstyle=f"round,pad=0,rounding_size={b.get('rounding', 6.0)}",
+                        facecolor=fill, edgecolor=stroke, linewidth=max(0.75, b["lw"] * 0.65),
+                        alpha=0.65, linestyle=ls, zorder=b["zorder"] - 0.1
+                    )
+                    ax.add_patch(bg_patch)
                 patch = FancyBboxPatch(
                     (b["x"], b["y"]), b["w"], b["h"],
-                    boxstyle="round,pad=0,rounding_size=6",
+                    boxstyle=f"round,pad=0,rounding_size={b.get('rounding', 6.0)}",
                     facecolor=fill, edgecolor=stroke, linewidth=b["lw"],
                     linestyle=ls, zorder=b["zorder"]
                 )
                 ax.add_patch(patch)
             else:
-                patch = patches.Rectangle(
-                    (b["x"], b["y"]), b["w"], b["h"],
-                    facecolor=fill, edgecolor=stroke, linewidth=b["lw"],
-                    linestyle=ls, zorder=b["zorder"]
-                )
-                ax.add_patch(patch)
+                if not b.get("borderless"):
+                    patch = patches.Rectangle(
+                        (b["x"], b["y"]), b["w"], b["h"],
+                        facecolor=fill, edgecolor=stroke, linewidth=b["lw"],
+                        linestyle=ls, zorder=b["zorder"]
+                    )
+                    ax.add_patch(patch)
 
+            pad_x = b.get("pad_x", 10.0)
+            pad_y = b.get("pad_y", 8.0)
             if b["align"] == "left":
-                tx = b["x"] + 10 + b["text_x_offset"]
+                tx = b["x"] + pad_x + b["text_x_offset"]
                 ha = "left"
             elif b["align"] == "right":
-                tx = b["x"] + b["w"] - 10 + b["text_x_offset"]
+                tx = b["x"] + b["w"] - pad_x + b["text_x_offset"]
                 ha = "right"
             else:
                 tx = b["x"] + b["w"] / 2.0 + b["text_x_offset"]
@@ -317,21 +380,23 @@ class DrawioDiagram:
 
             has_t = bool(b["title"])
             has_s = bool(b["subtitle"])
+            t_col = b.get("text_color")
+            s_col = b.get("sub_color") or "#333333"
 
             if has_t and not has_s:
                 if b.get("icon") == "cylinder_box":
-                    ty, va = b["y"] + b["h"] * 0.65, "center"
+                    ty, va = b["y"] + b["h"] * 0.62, "center"
                 elif b["valign"] == "top":
-                    ty, va = b["y"] + 8, "top"
+                    ty, va = b["y"] + pad_y, "top"
                 elif b["valign"] == "bottom":
-                    ty, va = b["y"] + b["h"] - 7, "bottom"
+                    ty, va = b["y"] + b["h"] - pad_y + 1, "bottom"
                 else:
                     ty, va = b["y"] + b["h"] / 2.0, "center"
                 ax.text(
                     tx, ty, b["title"], ha=ha, va=va,
                     fontsize=b["title_size"],
                     fontweight="bold" if b["title_bold"] else "normal",
-                    fontfamily="DejaVu Sans", color="#1a1a1a",
+                    fontfamily="DejaVu Sans", color=t_col or "#1a1a1a",
                     zorder=b["zorder"] + 0.5, linespacing=1.18
                 )
             elif has_t and has_s:
@@ -341,8 +406,10 @@ class DrawioDiagram:
                 s_h = s_lines * b["sub_size"] * 1.20 * pt_to_data
                 gap = max(2.6, b["sub_size"] * 0.40 * pt_to_data)
                 total_h = t_h + gap + s_h
-                if b["valign"] == "top":
-                    top_y = b["y"] + 8
+                if b.get("icon") == "cylinder_box":
+                    top_y = b["y"] + 8.5 + (b["h"] - 8.5 - total_h) / 2.0
+                elif b["valign"] == "top":
+                    top_y = b["y"] + pad_y
                 else:
                     top_y = b["y"] + (b["h"] - total_h) / 2.0
                 t_cy = top_y + t_h / 2.0
@@ -351,13 +418,13 @@ class DrawioDiagram:
                     tx, t_cy, b["title"], ha=ha, va="center",
                     fontsize=b["title_size"],
                     fontweight="bold" if b["title_bold"] else "normal",
-                    fontfamily="DejaVu Sans", color="#111111",
+                    fontfamily="DejaVu Sans", color=t_col or "#111111",
                     zorder=b["zorder"] + 0.5, linespacing=1.15
                 )
                 ax.text(
                     tx, s_cy, b["subtitle"], ha=ha, va="center",
                     fontsize=b["sub_size"], fontweight="normal",
-                    fontfamily="DejaVu Sans", color="#333333",
+                    fontfamily="DejaVu Sans", color=s_col,
                     zorder=b["zorder"] + 0.5, linespacing=1.20
                 )
 
@@ -372,55 +439,134 @@ class DrawioDiagram:
                 draw_pod_icon(ax, ic["cx"], ic["cy"], size=ic["size"],
                               color=ic["color"] or "#3b6ea5", fill=ic["fill"] or "#e3f0ff", zorder=ic["zorder"])
 
-        for e in self.edges:
-            pts = e["points"]
-            ls = "--" if e["dashed"] else "-"
-            if len(pts) > 2:
-                xs = [p[0] for p in pts]
-                ys = [p[1] for p in pts]
-                # Draw the full path continuously (with solid_capstyle='round' or 'projecting' so corners never gap)
-                ax.plot(xs, ys, color=e["color"], linewidth=e["lw"], linestyle=ls,
-                        solid_joinstyle="miter", zorder=e["zorder"])
-                seg_start, seg_end = pts[-2], pts[-1]
-            else:
-                seg_start, seg_end = pts[0], pts[1]
-
-            if e["arrow_end"] and e["arrow_start"]:
-                arrowstyle = "<|-|>"
-            elif e["arrow_end"]:
-                arrowstyle = "-|>"
-            elif e["arrow_start"]:
-                arrowstyle = "<|-"
-            else:
-                arrowstyle = "-"
-
-            if arrowstyle == "-":
-                if len(pts) == 2:
-                    ax.plot([seg_start[0], seg_end[0]], [seg_start[1], seg_end[1]],
-                            color=e["color"], linewidth=e["lw"], linestyle=ls, zorder=e["zorder"])
-            else:
-                if len(pts) > 2:
-                    # Only draw the arrowhead on the final segment (full dashed/solid line already drawn above)
-                    dx_a = seg_end[0] - seg_start[0]
-                    dy_a = seg_end[1] - seg_start[1]
-                    L_a = max((dx_a**2 + dy_a**2)**0.5, 1e-6)
-                    head_start = (seg_end[0] - dx_a / L_a * min(6.0, L_a),
-                                  seg_end[1] - dy_a / L_a * min(6.0, L_a))
-                    arr = FancyArrowPatch(
-                        head_start, seg_end,
-                        arrowstyle="-|>", mutation_scale=8.5,
-                        color=e["color"], linewidth=0.0, linestyle="-",
-                        shrinkA=0, shrinkB=0, zorder=e["zorder"] + 0.1
-                    )
-                    ax.add_patch(arr)
+        def _clip_segment_for_gap(pA, pB, lx, ly, hw, hh):
+            if hw <= 0 and hh <= 0:
+                return [(pA, pB)]
+            x0, y0 = pA
+            x1, y1 = pB
+            if abs(x1 - x0) < 1e-6 and abs(lx - x0) <= hw:
+                ylo, yhi = min(y0, y1), max(y0, y1)
+                g0, g1 = ly - hh, ly + hh
+                if g1 <= ylo or g0 >= yhi:
+                    return [(pA, pB)]
+                sign = 1.0 if y1 >= y0 else -1.0
+                segs = []
+                if sign > 0:
+                    if g0 > y0:
+                        segs.append(((x0, y0), (x0, g0)))
+                    if y1 > g1:
+                        segs.append(((x0, g1), (x0, y1)))
                 else:
-                    arr = FancyArrowPatch(
-                        seg_start, seg_end,
-                        arrowstyle=arrowstyle, mutation_scale=8.5,
-                        color=e["color"], linewidth=e["lw"], linestyle=ls,
-                        shrinkA=0, shrinkB=0, zorder=e["zorder"]
-                    )
-                    ax.add_patch(arr)
+                    if y0 > g1:
+                        segs.append(((x0, y0), (x0, g1)))
+                    if g0 > y1:
+                        segs.append(((x0, g0), (x0, y1)))
+                return segs
+            if abs(y1 - y0) < 1e-6 and abs(ly - y0) <= hh:
+                xlo, xhi = min(x0, x1), max(x0, x1)
+                g0, g1 = lx - hw, lx + hw
+                if g1 <= xlo or g0 >= xhi:
+                    return [(pA, pB)]
+                sign = 1.0 if x1 >= x0 else -1.0
+                segs = []
+                if sign > 0:
+                    if g0 > x0:
+                        segs.append(((x0, y0), (g0, y0)))
+                    if x1 > g1:
+                        segs.append(((g1, y0), (x1, y0)))
+                else:
+                    if x0 > g1:
+                        segs.append(((x0, y0), (g1, y0)))
+                    if g0 > x1:
+                        segs.append(((g0, y0), (x1, y0)))
+                return segs
+            return [(pA, pB)]
+
+        def _draw_arrow_triangle(tip, tail, color, head_len, head_hw, zorder):
+            dx = tip[0] - tail[0]
+            dy = tip[1] - tail[1]
+            L = max((dx * dx + dy * dy) ** 0.5, 1e-6)
+            ux, uy = dx / L, dy / L
+            base_x = tip[0] - ux * head_len
+            base_y = tip[1] - uy * head_len
+            notch_x = tip[0] - ux * (head_len * 0.86)
+            notch_y = tip[1] - uy * (head_len * 0.86)
+            px, py = -uy, ux
+            tri = [
+                (tip[0], tip[1]),
+                (base_x + px * head_hw, base_y + py * head_hw),
+                (notch_x, notch_y),
+                (base_x - px * head_hw, base_y - py * head_hw),
+            ]
+            ax.add_patch(patches.Polygon(tri, closed=True, facecolor=color, edgecolor="none", zorder=zorder))
+
+        for e in self.edges:
+            pts = list(e["points"])
+            ls = "--" if e["dashed"] else "-"
+            if e["label"]:
+                if e["label_pos"] is not None:
+                    lx, ly = e["label_pos"]
+                else:
+                    mid = len(pts) // 2
+                    lx = (pts[mid - 1][0] + pts[mid][0]) / 2.0
+                    ly = (pts[mid - 1][1] + pts[mid][1]) / 2.0
+            else:
+                lx, ly = None, None
+
+            hw = e.get("label_half_w", 0.0)
+            hh = e.get("label_half_h", 0.0)
+            use_split = bool(e.get("split_at_label") and e["label"] and lx is not None)
+
+            # Unified, proportional crisp vector arrowheads for both single- and multi-segment edges
+            shaft_w = e["lw"] * pt_to_data
+            base_head_len = max(8.2, shaft_w * 2.15)
+            base_head_hw = max(3.6, shaft_w * 1.05)
+
+            first_L = max(((pts[1][0] - pts[0][0]) ** 2 + (pts[1][1] - pts[0][1]) ** 2) ** 0.5, 1e-6)
+            last_L = max(((pts[-1][0] - pts[-2][0]) ** 2 + (pts[-1][1] - pts[-2][1]) ** 2) ** 0.5, 1e-6)
+            is_single = (len(pts) == 2)
+            max_frac = 0.38 if (is_single and e["arrow_start"] and e["arrow_end"]) else 0.48
+
+            hl_start = min(base_head_len, first_L * max_frac) if e["arrow_start"] else 0.0
+            hw_start = base_head_hw * (hl_start / base_head_len) if hl_start > 0 else 0.0
+            hl_end = min(base_head_len, last_L * max_frac) if e["arrow_end"] else 0.0
+            hw_end = base_head_hw * (hl_end / base_head_len) if hl_end > 0 else 0.0
+
+            shaft_pts = list(pts)
+            if e["arrow_start"] and first_L > hl_start:
+                trim_s = hl_start * 0.78
+                ux0 = (pts[1][0] - pts[0][0]) / first_L
+                uy0 = (pts[1][1] - pts[0][1]) / first_L
+                shaft_pts[0] = (pts[0][0] + ux0 * trim_s, pts[0][1] + uy0 * trim_s)
+            if e["arrow_end"] and last_L > hl_end:
+                trim_e = hl_end * 0.78
+                ux1 = (pts[-1][0] - pts[-2][0]) / last_L
+                uy1 = (pts[-1][1] - pts[-2][1]) / last_L
+                shaft_pts[-1] = (pts[-1][0] - ux1 * trim_e, pts[-1][1] - uy1 * trim_e)
+
+            if use_split:
+                for k in range(len(shaft_pts) - 1):
+                    for sA, sB in _clip_segment_for_gap(shaft_pts[k], shaft_pts[k + 1], lx, ly, hw, hh):
+                        ax.plot([sA[0], sB[0]], [sA[1], sB[1]], color=e["color"],
+                                linewidth=e["lw"], linestyle=ls, solid_capstyle="butt",
+                                dash_capstyle="butt", solid_joinstyle="miter", zorder=e["zorder"])
+            else:
+                xs = [p[0] for p in shaft_pts]
+                ys = [p[1] for p in shaft_pts]
+                ax.plot(xs, ys, color=e["color"], linewidth=e["lw"], linestyle=ls,
+                        solid_capstyle="butt", dash_capstyle="butt",
+                        solid_joinstyle="miter", zorder=e["zorder"])
+
+            if e["arrow_end"]:
+                _draw_arrow_triangle(pts[-1], pts[-2], e["color"], hl_end, hw_end, e["zorder"] + 0.15)
+            if e["arrow_start"]:
+                _draw_arrow_triangle(pts[0], pts[1], e["color"], hl_start, hw_start, e["zorder"] + 0.15)
+
+            if e.get("start_dot"):
+                ax.add_patch(Ellipse(
+                    pts[0], 5.2, 5.2, facecolor=e["color"],
+                    edgecolor=e["color"], lw=0.5, zorder=e["zorder"] + 0.2
+                ))
 
             if e["label"]:
                 if e["label_pos"] is not None:
@@ -429,11 +575,13 @@ class DrawioDiagram:
                     mid = len(pts) // 2
                     lx = (pts[mid - 1][0] + pts[mid][0]) / 2.0
                     ly = (pts[mid - 1][1] + pts[mid][1]) / 2.0
+                bbox_kw = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.95) if e.get("label_bg", False) else None
                 ax.text(
                     lx, ly, e["label"], ha="center", va="center",
                     fontsize=e["fontsize"], fontfamily="DejaVu Sans",
-                    color="#222222",
-                    bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.95),
+                    fontweight="bold" if e.get("label_bold") else "normal",
+                    color=e.get("label_color") or "#222222",
+                    bbox=bbox_kw,
                     zorder=e["zorder"] + 1
                 )
 
@@ -445,104 +593,223 @@ class DrawioDiagram:
 
 def build_fig1_architecture():
     """
-    Fig 1: Clean, direct-routing architecture diagram (no Provider Policy box, varied sizes/shapes,
-    zero convoluted detours — every control-plane component sits directly above its worker-node target).
+    Fig 1: Planar, crossing-free end-to-end architecture showing:
+    - Pure sequential workflow ①–⑥: ① Submit -> ② On-Demand -> ③ Provision Domain ->
+      ④ Compound Claim -> ⑤ NodePrepare -> ⑥ CDI / MPS Daemon
+    - Dedicated ScadaRequest Controller*, SwapDomain Controller* (Server Lifecycle & DRA Capacity),
+      PV / PVC, and SCADA CSI* (Volume Controller) positioned left-center directly above Pods
+    - Unified branched Named Slab RO Grant to both Tenant App Pods and SCADA Server Pod
+    - Explicit SwapDomain boundary on Worker Node (SCADA Server Pod + Server GPU + NVMe SSDs)
+      and crisp red GPU-initiated data path (CUDA IPC, NVMe Cmds, direct PCIe DMA).
     """
-    d = DrawioDiagram("SCADA-for-Kubernetes-Architecture", 1020, 440)
+    d = DrawioDiagram("SCADA-for-Kubernetes-Architecture", 1040, 566)
 
-    # Top: Tenant Entry (compact pill centered over SCADA Controllers)
-    b_req = d.add_box(335, 8, 350, 36, title="Tenant ScadaRequests*",
-                      subtitle="GPU/MIG, swap quota, shared/dedicated, Named Slab",
-                      color="blue", title_size=7.4, sub_size=5.5)
+    # Subtle corner legend: * = Our Extensions
+    d.add_box(22, 16, 178, 22, title="* = Our Extensions", color="white",
+              rounded=False, borderless=True, title_size=6.5, title_bold=True,
+              text_color="#1e293b", align="left", pad_x=2, zorder=3)
 
-    # Middle: Kubernetes Control Plane (3 naturally sized components aligned with Worker Node below!)
-    d.add_box(16, 66, 988, 122, title="Kubernetes Control Plane  (* = Our Extensions)",
-              color="blue", dashed=True, title_size=7.4, align="left", valign="top", zorder=1)
+    # ==================== LAYER 1: CRDs (TOP) ====================
+    b_req = d.add_box(366, 12, 288, 40, title="ScadaRequest* (CRD)",
+                      subtitle="GPU / MIG, Swap Quota, Named Slab",
+                      color="ext_blue", lw=1.55, emit_lw=True, stacked=True,
+                      title_size=7.3, sub_size=5.5, zorder=4)
 
-    # Left-aligned with DRA/CSI Node Plugins below
-    b_dra = d.add_box(36, 96, 260, 74, title="K8s Scheduler & DRA",
-                      subtitle="Joint GPU + SwapDomain allocation\n(reads ResourceSlices*)",
-                      color="purple", title_size=7.8, sub_size=5.8)
+    b_sd_crd = d.add_box(780, 12, 220, 40, title="SwapDomain* (CRD)",
+                         subtitle="Shared / Dedicated Pool",
+                         color="ext_green", lw=1.55, emit_lw=True, stacked=True,
+                         title_size=7.3, sub_size=5.5, zorder=4)
 
-    # Center hero component directly below ScadaRequests
-    b_ctrl = d.add_box(364, 92, 292, 82, title="SCADA Controllers*",
-                       subtitle="Reconcile requests, manage SwapDomains,\nbuild compound claims & static PV/PVC",
-                       color="green", title_size=8.2, sub_size=5.8)
+    # ==================== LAYER 2: K8S CONTROL PLANE ====================
+    d.add_box(16, 74, 1008, 172,
+              title="Kubernetes Control Plane",
+              color="slate_bg", dashed=True, lw=0.85,
+              title_size=7.3, text_color="#334155", align="left", valign="top",
+              pad_x=12, pad_y=6, zorder=1)
 
-    # Right-aligned compact CSI component (off the data path)
-    b_csi = d.add_box(734, 102, 248, 62, title="SCADA CSI*",
-                      subtitle="Named Slab PV/PVC & reclamation\n(off I/O data path)",
-                      color="orange", title_size=7.5, sub_size=5.7)
+    b_dra = d.add_box(28, 98, 186, 56, title="K8s Scheduler & DRA",
+                      subtitle="Pair-First Co-Allocation*",
+                      color="purple", lw=1.0, title_size=7.1, sub_size=5.3, zorder=3)
 
-    # Bottom: Worker Node (aligned directly beneath Control Plane — straight vertical arrows, zero detours!)
-    d.add_box(16, 224, 988, 206, title="Worker Node",
-              color="gray", dashed=True, title_size=7.4, align="left", valign="top", zorder=1)
+    b_req_ctrl = d.add_box(398, 96, 224, 58, title="ScadaRequest Controller*",
+                           subtitle="Claims, Slabs & On-Demand",
+                           color="ext_green", lw=1.7, emit_lw=True, title_size=7.0, sub_size=5.3, zorder=3)
 
-    # Left: DRA & CSI Plugins (directly under K8s Scheduler & DRA!) + MPS/MIG below
-    b_np = d.add_box(36, 256, 244, 58, title="DRA & CSI Plugins*",
-                     subtitle="CDI grants + device MPS", color="purple", title_size=7.5, sub_size=5.8)
-    b_mps = d.add_box(36, 348, 244, 62, title="Shared MPS / MIG",
-                      subtitle="Cross-claim GPU sharing", color="yellow", title_size=7.5, sub_size=5.8)
+    b_sd_ctrl = d.add_box(774, 96, 232, 58, title="SwapDomain Controller*",
+                          subtitle="Server Lifecycle & DRA Capacity",
+                          color="ext_green", lw=1.7, emit_lw=True, title_size=7.1, sub_size=5.2, zorder=3)
 
-    # Center: Application Pods (directly under SCADA Controllers / beside Plugins)
-    b_app = d.add_box(352, 252, 276, 66, title="Application Pods",
-                      subtitle="CUDA client & portal cache", color="blue",
-                      title_size=8.0, sub_size=5.9, text_x_offset=12)
-    d.add_icon("pod", 378, 285, size=19, color="#3b6ea5", fill="#e3f0ff")
+    # Lower Row inside Control Plane (LEFT-CENTER): PV / PVC & SCADA CSI*
+    b_pvpvc = d.add_box(296, 182, 138, 52, title="PV / PVC",
+                        subtitle="Named Slab",
+                        color="white", lw=1.05, rounding=5,
+                        title_size=7.0, sub_size=5.3, text_color="#1e293b", zorder=3)
 
-    # Right: SCADA Server Pod (hero component)
-    b_srv = d.add_box(704, 252, 280, 66, title="SCADA Server Pod",
-                      subtitle="SwapDomain + Slab registry*", color="green",
-                      title_size=8.0, sub_size=5.9, text_x_offset=12)
-    d.add_icon("pod", 730, 285, size=19, color="#2f6b3a", fill="#e0f2e1")
+    b_csi = d.add_box(522, 182, 152, 52, title="SCADA CSI*",
+                      subtitle="Volume Controller",
+                      color="ext_orange", lw=1.65, emit_lw=True,
+                      title_size=7.2, sub_size=5.3, zorder=3)
 
-    # Bottom Hardware Row (aligned directly beneath Pods!)
-    b_gpu = d.add_box(352, 348, 276, 62, title="NVIDIA GPU",
-                      subtitle="Portal & IPC queues", color="green",
-                      title_size=8.0, sub_size=5.9, text_x_offset=14)
-    d.add_icon("gpu", 382, 379, size=20, color="#2f6b3a", fill="#c8e6c9")
+    # --- Control Plane Edges (PURE SEQUENTIAL ①–⑥, ZERO CROSSINGS) ---
+    d.add_edge([(510, 52), (510, 96)], source=b_req, target=b_req_ctrl,
+               color="#2b6cb0", lw=1.35, label="① Submit",
+               label_pos=(552, 65), fontsize=5.8, label_color="#1e3a5f", label_bold=True, zorder=5)
 
-    b_ssd = d.add_box(704, 348, 280, 62, title="NVMe SSDs (unvme)",
-                      subtitle="Exclusive whole-SSD pool", color="orange",
-                      title_size=8.0, sub_size=5.9, text_x_offset=14, icon="ssd")
-    d.add_icon("ssd", 736, 379, size=18, color="#b86b00", fill="#ffe0b2")
+    d.add_edge([(622, 114), (684, 114), (684, 32), (775, 32)],
+               source=b_req_ctrl, target=b_sd_crd,
+               color="#2f7a3e", lw=1.25, dashed=True, label="② On-Demand",
+               label_pos=(726, 21), fontsize=5.4, label_color="#1f5a2c", label_bold=True, zorder=5)
 
-    # Clean, short, direct edges (ZERO long detours!)
-    # Top -> Control Plane
-    d.add_edge([(510, 44), (510, 92)], source=b_req, target=b_ctrl, color="#444444", lw=1.2)
+    d.add_edge([(890, 52), (890, 96)], source=b_sd_crd, target=b_sd_ctrl,
+               color="#2f7a3e", lw=1.3, zorder=5)
 
-    # Inside Control Plane (short horizontal arrows)
-    d.add_edge([(364, 133), (296, 133)], source=b_ctrl, target=b_dra, color="#444444", lw=1.2,
-               label="Claims", label_pos=(330, 121), fontsize=6.0)
-    d.add_edge([(656, 133), (734, 133)], source=b_ctrl, target=b_csi, color="#d79b00", lw=1.15, dashed=True,
-               label="PV / PVC", label_pos=(695, 121), fontsize=6.0)
+    d.add_edge([(398, 136), (214, 136)], source=b_req_ctrl, target=b_dra,
+               color="#2f7a3e", lw=1.35, label="④ Compound Claim\n(App GPU + SwapDomain)",
+               label_pos=(306, 116), fontsize=5.2, label_color="#1f5a2c", label_bold=True)
 
-    # Control Plane -> Worker Node (3 clean, non-crossing downward flows!)
-    # 1) DRA -> Node Plugins (straight down!)
-    d.add_edge([(158, 170), (158, 256)], source=b_dra, target=b_np, color="#6b46c1", lw=1.25,
-               label="NodePrepare", label_pos=(158, 206), fontsize=6.1)
-    # 2) Controllers -> Server Pod (clean short elbow to the right)
-    d.add_edge([(560, 174), (560, 206), (800, 206), (800, 252)], source=b_ctrl, target=b_srv,
-               color="#444444", lw=1.1, dashed=True, label="Server Lifecycle", label_pos=(675, 206), fontsize=6.1)
-    # 3) CSI -> Server Pod / Node (straight down into Server Slab Registry for auth grants)
-    d.add_edge([(888, 164), (888, 252)], source=b_csi, target=b_srv, color="#d79b00", lw=1.15, dashed=True,
-               label="CSI Auth Grant", label_pos=(888, 206), fontsize=6.0)
+    d.add_edge([(416, 154), (416, 182)], source=b_req_ctrl, target=b_pvpvc,
+               color="#2f7a3e", lw=1.25, label="Create / Bind",
+               label_pos=(468, 168), fontsize=5.3, label_color="#1f5a2c", label_bold=True)
 
-    # Node Plugins -> Pods & MPS
-    d.add_edge([(280, 285), (352, 285)], source=b_np, target=b_app, color="#6b46c1", lw=1.2,
-               label="CDI", label_pos=(316, 273), fontsize=6.0)
-    d.add_edge([(158, 314), (158, 348)], source=b_np, target=b_mps, color="#6b46c1", lw=1.2)
-    d.add_edge([(280, 379), (352, 379)], source=b_mps, target=b_gpu, color="#d6b656", lw=1.2)
+    d.add_edge([(434, 208), (522, 208)], source=b_pvpvc, target=b_csi,
+               color="#c26d00", lw=1.2, dashed=True, label="On Delete",
+               label_pos=(478, 197), fontsize=5.3, label_color="#9a5400", label_bold=True)
 
-    # SCADA GPU-Initiated I/O Data Path (bold red, clean rectangle)
-    d.add_edge([(628, 285), (704, 285)], source=b_app, target=b_srv, color="#b85450", lw=2.1,
-               arrow_start=True, arrow_end=True, label="GPU IPC", label_pos=(666, 270), fontsize=6.1)
-    d.add_edge([(490, 318), (490, 348)], source=b_app, target=b_gpu, color="#b85450", lw=2.1,
-               arrow_start=True, arrow_end=True)
-    d.add_edge([(628, 379), (704, 379)], source=b_gpu, target=b_ssd, color="#b85450", lw=2.1,
-               arrow_start=True, arrow_end=True, label="PCIe DMA", label_pos=(666, 396), fontsize=6.1)
-    d.add_edge([(844, 318), (844, 348)], source=b_srv, target=b_ssd, color="#b85450", lw=2.1,
-               arrow_start=True, arrow_end=True)
+    # ==================== LAYER 3: WORKER NODE ====================
+    d.add_box(16, 282, 1008, 278, title="Worker Node",
+              color="slate_bg", dashed=True, lw=0.85,
+              title_size=7.3, text_color="#334155", align="left", valign="top",
+              pad_x=12, pad_y=6, zorder=1)
+
+    d.add_box(26, 306, 186, 242, title="Node Agents*",
+              color="purple_bg", dashed=True, lw=0.9,
+              title_size=6.8, text_color="#5b3a82", align="center", valign="top",
+              pad_y=6, zorder=2)
+
+    b_scada_np = d.add_box(36, 334, 166, 54, title="SCADA Node Plugin*",
+                           subtitle="DRA & CSI Node Server",
+                           color="ext_purple", lw=1.55, emit_lw=True, title_size=6.2, sub_size=5.0, zorder=3)
+
+    b_nv_dra = d.add_box(36, 434, 166, 56, title="NVIDIA DRA Ext.*",
+                         subtitle="Device-Scoped MPS\n(GPU / MIG)",
+                         color="ext_purple", lw=1.55, emit_lw=True, title_size=6.3, sub_size=4.9, zorder=3)
+
+    # --- SwapDomain Boundary Box on the RIGHT ---
+    b_swapdom = d.add_box(582, 306, 430, 210, title="SwapDomain",
+                          color="domain_bg", dashed=True, lw=1.15, rounding=7,
+                          title_size=7.0, text_color="#1f5a2c", align="right", valign="top",
+                          pad_x=12, pad_y=6, zorder=2)
+
+    # --- Pods Row ---
+    b_app = d.add_box(312, 330, 178, 54, title="Tenant App Pods",
+                      subtitle="SCADA Client Library",
+                      color="blue", lw=1.25, stacked=True,
+                      title_size=7.2, sub_size=5.3, text_x_offset=12, zorder=4)
+    d.add_icon("pod", 330, 357, size=16, color="#3b6ea5", fill="#e3f0ff", zorder=6)
+
+    b_srv = d.add_box(596, 330, 188, 54, title="SCADA Server Pod",
+                      subtitle="Server + Slab Registry*",
+                      color="ext_green", lw=1.7, emit_lw=True,
+                      title_size=7.2, sub_size=5.4, text_x_offset=14, zorder=4)
+    d.add_icon("pod", 613, 357, size=16, color="#2f6b3a", fill="#e0f2e1", zorder=6)
+
+    # Control Path between Pods (Unix Socket)
+    d.add_edge([(490, 357), (596, 357)], source=b_app, target=b_srv,
+               color="#64748b", lw=1.15, dashed=True, arrow_start=True, arrow_end=True,
+               label="Control\n(Unix Socket)", label_pos=(536, 338), fontsize=5.2,
+               label_color="#475569", zorder=5)
+
+    # --- Co-Location Dashed Amber Group wrapping Both GPUs ---
+    b_coloc = d.add_box(300, 412, 494, 92,
+                        title="Co-Location via Cross-Claim MPS*",
+                        color="amber_bg", dashed=True, lw=1.1, rounding=6,
+                        title_size=5.8, text_color="#92400e", align="center", valign="top",
+                        pad_y=5, zorder=3)
+
+    b_app_gpu = d.add_box(312, 436, 178, 56, title="Application GPU",
+                          subtitle="Portal Cache",
+                          color="green", lw=1.3, rounding=6,
+                          title_size=7.1, sub_size=5.6, text_x_offset=14, zorder=4)
+    d.add_icon("gpu", 336, 464, size=18, color="#2f6b3a", fill="#c8e6c9", zorder=6)
+
+    b_srv_gpu = d.add_box(596, 436, 188, 56, title="Server GPU",
+                          subtitle="Worker Kernels",
+                          color="green", lw=1.3, rounding=6,
+                          title_size=7.3, sub_size=5.6, text_x_offset=14, zorder=4)
+    d.add_icon("gpu", 621, 464, size=18, color="#2f6b3a", fill="#c8e6c9", zorder=6)
+
+    # Double-Cylinder NVMe SSD Pool (inside SwapDomain)
+    d.add_box(886, 422, 116, 62, title="", color="orange", lw=0.95,
+              icon="cylinder_box", zorder=3)
+    b_ssd = d.add_box(876, 430, 116, 62, title="NVMe SSDs",
+                      subtitle="unvme Pool",
+                      color="orange", lw=1.35, title_size=7.0, sub_size=5.3,
+                      icon="cylinder_box", zorder=4)
+
+    # ==================== CONTROL-PLANE -> WORKER NODE ARROWS (ZERO CROSSINGS) ====================
+    d.add_edge([(166, 154), (166, 306)], source=b_dra, target=b_scada_np,
+               color="#6b46c1", lw=1.3, label="⑤ NodePrepare",
+               label_pos=(218, 264), fontsize=5.8, label_color="#5b3a82", label_bold=True)
+
+    # Branched Named Slab RO Grant covering both Tenant App Pods and SCADA Server Pod
+    d.add_edge([(365, 234), (365, 326)], source=b_pvpvc, target=b_app,
+               color="#2b6cb0", lw=1.25, dashed=True)
+
+    d.add_edge([(365, 269), (610, 269), (610, 330)],
+               source=None, target=b_srv,
+               color="#2b6cb0", lw=1.25, dashed=True, start_dot=True,
+               label="Named Slab RO Grant",
+               label_pos=(488, 258), fontsize=5.5, label_color="#1e3a5f", label_bold=True)
+
+    d.add_edge([(656, 234), (656, 330)], source=b_csi, target=b_srv,
+               color="#c26d00", lw=1.2, dashed=True, label="Reclaim Slab",
+               label_pos=(704, 264), fontsize=5.4, label_color="#9a5400", label_bold=True)
+
+    d.add_edge([(890, 154), (890, 269), (756, 269), (756, 330)],
+               source=b_sd_ctrl, target=b_srv, color="#2f7a3e", lw=1.3,
+               label="③ Provision Domain", label_pos=(824, 258), fontsize=5.6,
+               label_color="#1f5a2c", label_bold=True)
+
+    # ==================== STEP ⑥: NODE AGENTS -> WORKER PODS (CDI) & GPU (MPS) ====================
+    d.add_edge([(202, 346), (307, 346)], source=b_scada_np, target=b_app,
+               color="#6b46c1", lw=1.25, dashed=True, label="⑥ CDI (SCADA)",
+               label_pos=(257, 335), fontsize=5.1, label_color="#5b3a82", label_bold=True)
+
+    d.add_edge([(202, 444), (232, 444), (232, 372), (307, 372)],
+               source=b_nv_dra, target=b_app,
+               color="#6b46c1", lw=1.2, dashed=True, label="⑥ CDI\n(GPU/MIG)",
+               label_pos=(269, 394), fontsize=5.0, label_color="#5b3a82", label_bold=True)
+
+    d.add_edge([(202, 474), (300, 474)], source=b_nv_dra, target=b_coloc,
+               color="#6b46c1", lw=1.25, dashed=True, label="⑥ MPS\nDaemon",
+               label_pos=(256, 456), fontsize=5.1, label_color="#5b3a82", label_bold=True)
+
+    # Server Pod -> NVMe SSDs (unvme setup)
+    d.add_edge([(784, 357), (940, 357), (940, 422)], source=b_srv, target=b_ssd,
+               color="#9a5400", lw=1.1, dashed=True, label="unvme",
+               label_pos=(884, 345), fontsize=5.7, label_color="#9a5400")
+
+    # ==================== BOLD RED GPU-INITIATED DATA PATH ====================
+    d.add_edge([(378, 384), (378, 436)], source=b_app, target=b_app_gpu,
+               color="#b91c1c", lw=2.4, arrow_start=True, arrow_end=True, zorder=7)
+    d.add_edge([(712, 384), (712, 436)], source=b_srv, target=b_srv_gpu,
+               color="#b91c1c", lw=2.4, arrow_start=True, arrow_end=True, zorder=7)
+
+    d.add_edge([(490, 464), (596, 464)], source=b_app_gpu, target=b_srv_gpu,
+               color="#b91c1c", lw=2.5, arrow_start=True, arrow_end=True,
+               label="CUDA IPC", label_pos=(543, 450), fontsize=6.0,
+               label_color="#b91c1c", label_bold=True, zorder=7)
+
+    d.add_edge([(784, 464), (876, 464)], source=b_srv_gpu, target=b_ssd,
+               color="#b91c1c", lw=2.4, arrow_start=False, arrow_end=True,
+               label="NVMe Cmds", label_pos=(832, 450), fontsize=5.4,
+               label_color="#b91c1c", label_bold=True, zorder=7)
+
+    d.add_edge([(402, 492), (402, 536), (934, 536), (934, 492)],
+               source=b_app_gpu, target=b_ssd,
+               color="#b91c1c", lw=2.6, arrow_start=True, arrow_end=True,
+               label="PCIe DMA (Direct Page Transfer)", label_pos=(668, 524), fontsize=6.0,
+               label_color="#b91c1c", label_bold=True, zorder=7)
 
     d.render("fig1_architecture", fig_width_in=7.1)
 
@@ -623,61 +890,140 @@ def build_fig2_reconcile_flow():
 
 
 def build_fig3_named_slabs():
-    """Simplified Named Slab lifecycle + NamedSlabs Capacity Accounting bar (plain English)."""
-    d = DrawioDiagram("Named-Slabs-and-Accounting", 990, 320)
+    d = DrawioDiagram("Named-Slabs-and-Accounting", 1040, 344)
 
-    d.add_box(12, 8, 966, 174, title="(a) Temporary Swap Slab vs. Named Slab Lifecycle  (* = Our Extension)",
-              color="gray", dashed=True, title_size=7.6, align="left", valign="top", zorder=1)
+    d.add_box(12, 6, 1016, 186,
+              title="(a) Named Slab Lifecycle",
+              color="slate_bg", dashed=True, lw=0.85,
+              title_size=7.4, text_color="#1e293b", align="left", valign="top",
+              pad_x=12, pad_y=6, zorder=1)
 
-    # Row 1: Temporary swap slab (super crisp 3 steps)
-    t0 = d.add_box(28, 36, 148, 48, title="Temporary Slab", subtitle="Original SCADA",
-                   color="gray", title_size=7.5, sub_size=6.0)
-    t1 = d.add_box(208, 36, 224, 48, title="1. Client Starts", subtitle="Allocate temporary space",
-                   color="blue", title_size=7.4, sub_size=6.1)
-    t2 = d.add_box(464, 36, 224, 48, title="2. Client Exits", subtitle="Space freed immediately",
-                   color="red", title_size=7.4, sub_size=6.1)
-    t3 = d.add_box(720, 36, 240, 48, title="3. Next Pod", subtitle="Must rebuild data",
-                   color="white", dashed=True, title_size=7.4, sub_size=6.1)
+    col_xs = [25, 277, 529, 781]
+    col_w = 234
+    col_cxs = [x + col_w / 2.0 for x in col_xs]
 
-    d.add_edge([(176, 60), (208, 60)], source=t0, target=t1, color="#555555", lw=1.2)
-    d.add_edge([(432, 60), (464, 60)], source=t1, target=t2, color="#555555", lw=1.2)
-    d.add_edge([(688, 60), (720, 60)], source=t2, target=t3, color="#b85450", lw=1.2, dashed=True)
+    x1, cx1 = col_xs[0], col_cxs[0]
+    p1 = d.add_box(x1, 28, col_w, 154, title="", color="card_bg", lw=1.0, rounding=6, zorder=2)
+    d.add_box(x1, 28, col_w, 23, title="1. Writer Creates", color="stage_hdr",
+              lw=1.0, rounding=5, title_size=7.0, text_color="#1e293b", zorder=3)
+    b1_a = d.add_box(x1 + 16, 60, col_w - 32, 36, title="Pod A (Writer)",
+                     subtitle="20G Temp",
+                     color="blue", lw=1.05, rounding=4, title_size=6.7, sub_size=5.4,
+                     text_x_offset=9, zorder=4)
+    d.add_icon("pod", x1 + 32, 78, size=14, color="#3b6ea5", fill="#e3f0ff", zorder=6)
+    b1_s = d.add_box(x1 + 30, 128, col_w - 60, 44, title="Named Slab (30G)",
+                     color="orange", lw=1.15, title_size=6.4, icon="cylinder_box", zorder=4)
+    d.add_edge([(cx1, 96), (cx1, 128)], source=b1_a, target=b1_s,
+               color="#2b6cb0", lw=1.2, label="Create & Sync",
+               label_pos=(cx1, 112), fontsize=5.5, label_color="#1e3a5f", zorder=5,
+               split_at_label=True, label_half_w=28, label_half_h=5.5)
 
-    # Row 2: Named Slab (ultra-clean 4 steps on one crisp row!)
-    n0 = d.add_box(28, 108, 148, 56, title="Named Slab*", subtitle="Our Framework",
-                   color="green", title_size=7.6, sub_size=6.1)
-    n1 = d.add_box(208, 108, 166, 56, title="1. Writer Pod", subtitle="Create, write & sync\nslab (static PV/PVC)",
-                   color="blue", title_size=7.3, sub_size=5.9)
-    n2 = d.add_box(402, 108, 166, 56, title="2. Writer Exits", subtitle="Temp space freed;\nslab kept on domain",
-                   color="green", title_size=7.3, sub_size=5.9)
-    n3 = d.add_box(596, 108, 166, 56, title="3. Reader Pods", subtitle="Reopen shared slab\nconcurrently via PVC",
-                   color="orange", title_size=7.3, sub_size=5.9)
-    n4 = d.add_box(790, 108, 170, 56, title="4. Delete PVC", subtitle="Reclaim slab &\nrestore domain space",
-                   color="purple", title_size=7.3, sub_size=5.9)
+    x2, cx2 = col_xs[1], col_cxs[1]
+    p2 = d.add_box(x2, 28, col_w, 154, title="", color="card_bg", lw=1.0, rounding=6, zorder=2)
+    d.add_box(x2, 28, col_w, 23, title="2. Writer Exits", color="stage_hdr",
+              lw=1.0, rounding=5, title_size=7.0, text_color="#1e293b", zorder=3)
+    d.add_box(x2 + 16, 60, col_w - 32, 36, title="Pod A Exited",
+              subtitle="20G Temp Freed",
+              color="gray", dashed=True, lw=1.0, rounding=4,
+              title_size=6.6, sub_size=5.4, text_color="#475569",
+              text_x_offset=9, zorder=4)
+    d.add_icon("pod", x2 + 32, 78, size=14, color="#64748b", fill="#f1f5f9", zorder=6)
+    d.add_box(x2 + 30, 128, col_w - 60, 44, title="Named Slab (30G)",
+              color="orange", lw=1.15, title_size=6.4, icon="cylinder_box", zorder=4)
 
-    d.add_edge([(176, 136), (208, 136)], source=n0, target=n1, color="#444444", lw=1.2)
-    d.add_edge([(374, 136), (402, 136)], source=n1, target=n2, color="#444444", lw=1.2)
-    d.add_edge([(568, 136), (596, 136)], source=n2, target=n3, color="#d79b00", lw=1.35)
-    d.add_edge([(762, 136), (790, 136)], source=n3, target=n4, color="#9673a6", lw=1.2)
+    x3, cx3 = col_xs[2], col_cxs[2]
+    p3 = d.add_box(x3, 28, col_w, 154, title="", color="card_bg", lw=1.0, rounding=6, zorder=2)
+    d.add_box(x3, 28, col_w, 23, title="3. Concurrent Readers", color="stage_hdr",
+              lw=1.0, rounding=5, title_size=7.0, text_color="#1e293b", zorder=3)
+    b3_b = d.add_box(x3 + 10, 60, 102, 36, title="Pod B", subtitle="20G Temp",
+                     color="green", lw=1.05, rounding=4, title_size=6.5, sub_size=5.3,
+                     text_x_offset=8, zorder=4)
+    d.add_icon("pod", x3 + 23, 78, size=13, color="#2f7a3e", fill="#e0f2e1", zorder=6)
+    b3_c = d.add_box(x3 + 122, 60, 102, 36, title="Pod C", subtitle="15G Temp",
+                     color="p5", lw=1.05, rounding=4, title_size=6.5, sub_size=5.3,
+                     text_color="#831843", sub_color="#9d174d", text_x_offset=8, zorder=4)
+    d.add_icon("pod", x3 + 135, 78, size=13, color="#be185d", fill="#fdf2f8", zorder=6)
+    b3_s = d.add_box(x3 + 30, 128, col_w - 60, 44, title="Named Slab (30G)",
+                     color="orange", lw=1.2, title_size=6.4, icon="cylinder_box", zorder=4)
+    d.add_edge([(x3 + 61, 96), (x3 + 61, 128)],
+               source=b3_b, target=b3_s, color="#2f7a3e", lw=1.2, zorder=5)
+    d.add_edge([(x3 + 173, 96), (x3 + 173, 128)],
+               source=b3_c, target=b3_s, color="#be185d", lw=1.2, zorder=5)
+    d.add_box(x3 + 68, 103, 98, 16, title="RO via PVC", color="card_bg",
+              rounded=False, borderless=True, title_size=5.6, title_bold=True,
+              text_color="#9a5400", zorder=6)
 
-    # Bottom panel: Capacity Accounting bar using "Named Slabs" instead of "Retained"
-    d.add_box(12, 196, 966, 116, title="(b) SwapDomain Capacity Accounting Example (100 GiB Usable Capacity)",
-              color="gray", dashed=True, title_size=7.6, align="left", valign="top", zorder=1)
+    x4, cx4 = col_xs[3], col_cxs[3]
+    p4 = d.add_box(x4, 28, col_w, 154, title="", color="card_bg", lw=1.0, rounding=6, zorder=2)
+    d.add_box(x4, 28, col_w, 23, title="4. Named Slab Deleted", color="stage_hdr",
+              lw=1.0, rounding=5, title_size=7.0, text_color="#1e293b", zorder=3)
+    b4_c = d.add_box(x4 + 16, 60, col_w - 32, 36, title="Delete PVC",
+                     subtitle="CSI DeleteVolume",
+                     color="purple", lw=1.05, rounding=4, title_size=6.7, sub_size=5.4, zorder=4)
+    b4_r = d.add_box(x4 + 30, 128, col_w - 60, 44, title="Named Slab (Freed)",
+                     color="white", dashed=True, lw=1.1, title_size=6.2,
+                     text_color="#475569", icon="cylinder_box", zorder=4)
+    d.add_edge([(cx4, 96), (cx4, 128)], source=b4_c, target=b4_r,
+               color="#6b46c1", lw=1.2, label="Free",
+               label_pos=(cx4, 112), fontsize=5.5, label_color="#4a2c6b", zorder=5,
+               split_at_label=True, label_half_w=14, label_half_h=5.5)
 
-    d.add_box(40, 224, 270, 48, title="Named Slabs (30 GiB)",
-              subtitle="Charged once (shared by all Readers)", color="orange",
-              title_size=7.2, sub_size=5.9, rounded=False)
-    d.add_box(310, 224, 180, 48, title="Pod A Temp", subtitle="20 GiB DRA claim",
-              color="blue", title_size=7.2, sub_size=5.9, rounded=False)
-    d.add_box(490, 224, 135, 48, title="Pod B Temp", subtitle="15 GiB DRA claim",
-              color="green", title_size=7.2, sub_size=5.9, rounded=False)
-    d.add_box(625, 224, 325, 48, title="Free Capacity (35 GiB)",
-              subtitle="Available for new DRA claims", color="white",
-              title_size=7.2, sub_size=5.9, rounded=False)
+    d.add_edge([(x1 + col_w, 105), (x2, 105)], source=p1, target=p2, color="#64748b", lw=1.5, zorder=6)
+    d.add_edge([(x2 + col_w, 105), (x3, 105)], source=p2, target=p3, color="#64748b", lw=1.5, zorder=6)
+    d.add_edge([(x3 + col_w, 105), (x4, 105)], source=p3, target=p4, color="#64748b", lw=1.5, zorder=6)
 
-    d.add_edge([(310, 294), (950, 294)], color="#333333", lw=1.15, arrow_start=True, arrow_end=True,
-               label="Advertised to DRA: 70 GiB (Usable minus Named Slabs)  |  DRA tracks active temp claims (35 GiB)",
-               label_pos=(630, 294), fontsize=6.4)
+    for cx in col_cxs:
+        d.add_edge([(cx, 182), (cx, 214)], color="#94a3b8", lw=1.1, dashed=True,
+                   arrow_end=True, zorder=5)
+
+    d.add_box(12, 214, 1016, 124,
+              title="(b) SwapDomain Capacity Accounting (100 GiB Usable)",
+              color="slate_bg", dashed=True, lw=0.85,
+              title_size=7.4, text_color="#1e293b", align="left", valign="top",
+              pad_x=12, pad_y=6, zorder=1)
+
+    bar_y = 242
+    bar_h = 46
+    bar_xs = [cx - 110 for cx in col_cxs]
+
+    def draw_dra_bracket(bx1, bx2, by, lbl, col="#334155"):
+        d.add_edge([(bx1 + 2, by), (bx1 + 2, by + 6), (bx2 - 2, by + 6), (bx2 - 2, by)],
+                   color=col, lw=1.05, arrow_end=False, zorder=5)
+        d.add_box(bx1 - 36, by + 10, (bx2 - bx1) + 72, 18, title=lbl,
+                  color="slate_bg", rounded=False, borderless=True, title_size=6.0, title_bold=True,
+                  text_color=col, zorder=5)
+
+    bx = bar_xs[0]
+    d.add_box(bx,       bar_y, 66,  bar_h, title="Named\nSlab\n30G", color="orange",
+              rounded=False, lw=1.05, title_size=5.5, text_color="#7c3f00", zorder=4)
+    d.add_box(bx + 66,  bar_y, 44,  bar_h, title="A\n20G", color="blue",
+              rounded=False, lw=1.05, title_size=5.9, text_color="#1e3a5f", zorder=4)
+    d.add_box(bx + 110, bar_y, 110, bar_h, title="Free\n50G", color="white",
+              rounded=False, lw=1.05, title_size=6.1, text_color="#475569", zorder=4)
+    draw_dra_bracket(bx + 66, bx + 220, bar_y + bar_h + 6, "DRA Pool: 70G")
+
+    bx = bar_xs[1]
+    d.add_box(bx,      bar_y, 66,  bar_h, title="Named\nSlab\n30G", color="orange",
+              rounded=False, lw=1.05, title_size=5.5, text_color="#7c3f00", zorder=4)
+    d.add_box(bx + 66, bar_y, 154, bar_h, title="Free\n70G", color="white",
+              rounded=False, lw=1.05, title_size=6.1, text_color="#475569", zorder=4)
+    draw_dra_bracket(bx + 66, bx + 220, bar_y + bar_h + 6, "DRA Pool: 70G")
+
+    bx = bar_xs[2]
+    d.add_box(bx,       bar_y, 66, bar_h, title="Named\nSlab\n30G", color="orange",
+              rounded=False, lw=1.05, title_size=5.5, text_color="#7c3f00", zorder=4)
+    d.add_box(bx + 66,  bar_y, 44, bar_h, title="B\n20G", color="green",
+              rounded=False, lw=1.05, title_size=5.9, text_color="#1b4d27", zorder=4)
+    d.add_box(bx + 110, bar_y, 33, bar_h, title="C\n15G", color="p5",
+              rounded=False, lw=1.05, title_size=5.8, text_color="#831843", zorder=4)
+    d.add_box(bx + 143, bar_y, 77, bar_h, title="Free\n35G", color="white",
+              rounded=False, lw=1.05, title_size=6.0, text_color="#475569", zorder=4)
+    draw_dra_bracket(bx + 66, bx + 220, bar_y + bar_h + 6, "DRA Pool: 70G (35G Used)")
+
+    bx = bar_xs[3]
+    d.add_box(bx, bar_y, 220, bar_h, title="Free: 100 GiB", color="white",
+              rounded=False, lw=1.05, title_size=6.6, text_color="#334155", zorder=4)
+    draw_dra_bracket(bx, bx + 220, bar_y + bar_h + 6, "DRA Pool: 100G")
 
     d.render("fig3_named_slabs", fig_width_in=7.1)
 
