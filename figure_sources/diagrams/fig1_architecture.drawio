@@ -112,7 +112,7 @@
         <mxCell id="32_dot" value="" style="ellipse;fillColor=#2b6cb0;strokeColor=#2b6cb0;" vertex="1" parent="1">
           <mxGeometry x="362.4" y="266.4" width="5.2" height="5.2" as="geometry" />
         </mxCell>
-        <mxCell id="32" value="Named Slab RO Grant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" target="23">
+        <mxCell id="32" value="Named Slab RO/RW Grant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2b6cb0;strokeWidth=1.25;endArrow=classic;startArrow=none;dashed=1;labelBackgroundColor=none;" edge="1" parent="1" target="23">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="365" y="269" as="sourcePoint" />
             <Array as="points">

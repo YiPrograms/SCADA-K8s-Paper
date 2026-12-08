@@ -598,7 +598,7 @@ def build_fig1_architecture():
       ④ Compound Claim -> ⑤ NodePrepare -> ⑥ CDI / MPS Daemon
     - Dedicated ScadaRequest Controller*, SwapDomain Controller* (Server Lifecycle & DRA Capacity),
       PV / PVC, and SCADA CSI* (Volume Controller) positioned left-center directly above Pods
-    - Unified branched Named Slab RO Grant to both Tenant App Pods and SCADA Server Pod
+    - Unified branched Named Slab RO/RW Grant to both Tenant App Pods and SCADA Server Pod
     - Explicit SwapDomain boundary on Worker Node (SCADA Server Pod + Server GPU + NVMe SSDs)
       and crisp red GPU-initiated data path (CUDA IPC, NVMe Cmds, direct PCIe DMA).
     """
@@ -751,14 +751,14 @@ def build_fig1_architecture():
                color="#6b46c1", lw=1.3, label="⑤ NodePrepare",
                label_pos=(218, 264), fontsize=5.8, label_color="#5b3a82", label_bold=True)
 
-    # Branched Named Slab RO Grant covering both Tenant App Pods and SCADA Server Pod
+    # Branched Named Slab RO/RW Grant covering both Tenant App Pods and SCADA Server Pod
     d.add_edge([(365, 234), (365, 326)], source=b_pvpvc, target=b_app,
                color="#2b6cb0", lw=1.25, dashed=True)
 
     d.add_edge([(365, 269), (610, 269), (610, 330)],
                source=None, target=b_srv,
                color="#2b6cb0", lw=1.25, dashed=True, start_dot=True,
-               label="Named Slab RO Grant",
+               label="Named Slab RO/RW Grant",
                label_pos=(488, 258), fontsize=5.5, label_color="#1e3a5f", label_bold=True)
 
     d.add_edge([(656, 234), (656, 330)], source=b_csi, target=b_srv,
