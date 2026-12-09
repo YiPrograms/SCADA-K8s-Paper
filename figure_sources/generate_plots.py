@@ -277,7 +277,7 @@ def plot_index_reuse():
 
     for i, tot in enumerate(totals):
         ax1.text(i, b4[i] + other[i] + 8, f"{tot:.2f} s", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
-    ax1.annotate("≈134× lower\ncompleted work", xy=(2.0, 28), xytext=(2.0, 160), ha="center",
+    ax1.annotate("≈134× lower\nruntime", xy=(2.0, 28), xytext=(2.0, 160), ha="center",
                  fontsize=7.3, fontweight="bold", color=C_GREEN,
                  arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.2))
     ax1.set_xticks(x)
